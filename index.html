@@ -8,7 +8,7 @@
 <meta name="description" content="Protótipo de demonstração do módulo de ordem de serviço do Diskall para lavanderias. Dados fictícios.">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Diskall Lavanderia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -260,6 +260,12 @@ main.sem-nav{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 .hero-col{display:grid;gap:6px;padding-top:4px}
 .hero-col h1{font-size:26px}
 .pedido-ok{justify-items:center;text-align:center;padding:28px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.cep-msg{align-self:center;margin-top:22px}
+.resumo{text-align:left;width:100%}
+.aviso-whats{background:var(--warning-soft);color:var(--warning);border-radius:var(--r-md);padding:8px 8px 8px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aviso-whats .btn{color:var(--warning);flex:none}
+.rodape-col{text-align:center;color:var(--ink-subtle);font-size:12px}
 .ok-ic{width:60px;height:60px;border-radius:999px;background:var(--success-soft);color:var(--success);display:grid;place-items:center}
 
 @media (max-width:420px){
@@ -401,8 +407,48 @@ const PERIODOS={'Manhã':'8h às 12h','Tarde':'13h às 18h'};
 const ITENS_COLETA=['Roupas do dia a dia','Roupa social','Edredom ou cobertor','Cortina','Tênis','Tapete','Outro'];
 const QTD_COLETA=['1 sacola','2 sacolas','3 ou mais'];
 const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const linkColeta=()=>`app.diskall.com.br/coleta/${slug(S.empresa.nome)}`;
-const msgDivulga=()=>`Precisa lavar roupa e não tem tempo de trazer? A ${S.empresa.nome} busca na sua casa. Peça a coleta por aqui: https://${linkColeta()}`;
+const PAGES='https://diskall.github.io/demo-lavanderia/';
+const MODO_COLETA=/\/coleta(\/(index\.html)?)?$/.test(location.pathname)||location.hash==='#coleta';
+function baseApp(){try{if(/\.github\.io$/.test(location.hostname))return location.origin+location.pathname.replace(/coleta\/(index\.html)?$/,'').replace(/index\.html$/,'')}catch(e){}return PAGES}
+const linkColetaCurto=()=>baseApp().replace(/^https?:\/\//,'')+'coleta/';
+const linkColeta=()=>{const w=soDigitos(S.empresa.whats);return `${baseApp()}coleta/?n=${encodeURIComponent(S.empresa.nome)}${w?'&w='+waNum(w):''}`};
+const msgDivulga=()=>`Precisa lavar roupa e não tem tempo de trazer? A ${S.empresa.nome} busca na sua casa. Peça a coleta por aqui: ${linkColeta()}`;
+function empresaPublica(){
+  if(!MODO_COLETA)return{nome:S.empresa.nome,whats:soDigitos(S.empresa.whats)};
+  const q=new URLSearchParams(location.search);
+  return{nome:(q.get('n')||S.empresa.nome).slice(0,80),whats:soDigitos(q.get('w')||S.empresa.whats).slice(0,15)};
+}
+const fmtCep=c=>{const d=soDigitos(c);return d.length===8?d.slice(0,5)+'-'+d.slice(5):d};
+const b64u=s=>{let b='';new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const deb64u=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))};
+function codificaColeta(k){return b64u(JSON.stringify({i:k.id,n:k.nome,f:k.fone,e:k.endereco,b:k.bairro,c:k.cidade,z:k.cep,r:k.ref,d:k.dia,p:k.periodo,t:k.itens,q:k.qtd,o:k.obs,w:k.devolucao,cr:k.criada}))}
+function textoPedidoColeta(k,comLink){
+  const L=[];
+  if(comLink)L.push('*Pedido de coleta*');
+  L.push(`Nome: ${k.nome}`,`WhatsApp: ${foneFmt(k.fone)}`,`Endereço: ${k.endereco}, ${k.bairro}${k.cidade?', '+k.cidade:''}${k.cep?', CEP '+fmtCep(k.cep):''}`);
+  if(k.ref)L.push(`Referência: ${k.ref}`);
+  L.push(`Quando: ${dsem(k.dia)}, ${k.periodo.toLowerCase()} (${PERIODOS[k.periodo]})`,`Peças: ${k.itens.join(', ')} · ${k.qtd}`,
+    `Na volta: ${k.devolucao==='entrega'?'entregar no mesmo endereço':'busco na lavanderia'}`);
+  if(k.obs)L.push(`Observação: ${k.obs}`);
+  if(comLink)L.push('',`Abrir no Diskall: ${baseApp()}#coleta=${codificaColeta(k)}`);
+  return L.join('\n');
+}
+function importarDoLink(){
+  const m=location.hash.match(/^#coleta=([A-Za-z0-9_-]+)$/);if(!m)return;
+  try{
+    const o=JSON.parse(deb64u(m[1])),txt=(v,n)=>String(v??'').slice(0,n);
+    if(!o||typeof o.i!=='string'||!isFinite(+o.d))throw new Error('pedido inválido');
+    if(!S.coletas.some(c=>c.id===o.i)){
+      S.coletas.push({id:txt(o.i,40),nome:txt(o.n,80),fone:soDigitos(o.f).slice(0,15),endereco:txt(o.e,160),bairro:txt(o.b,80),cidade:txt(o.c,80),
+        cep:soDigitos(o.z).slice(0,8),ref:txt(o.r,120),dia:+o.d,periodo:o.p==='Tarde'?'Tarde':'Manhã',
+        itens:Array.isArray(o.t)?o.t.slice(0,10).map(x=>txt(x,40)):[],qtd:txt(o.q,20),obs:txt(o.o,400),
+        devolucao:o.w==='entrega'?'entrega':'loja',status:'nova',criada:isFinite(+o.cr)?+o.cr:Date.now(),origem:'link',osId:null});
+      save();ui.msgInicial=`Pedido de coleta de ${txt(o.n,80)} recebido`;
+    }else ui.msgInicial='Esse pedido de coleta já estava na lista';
+    ui.view='coletas';ui.filtroColeta='nova';
+  }catch(e){ui.msgInicial='Não deu para ler esse pedido de coleta.'}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
 const coletaPor=id=>S.coletas.find(c=>c.id===id);
 function diaTxt(ts){const d=Math.round((inicioDoDia(ts)-inicioDoDia(Date.now()))/DIA);return d===0?'hoje':d===1?'amanhã':dsem(ts)}
 function diasColeta(){const r=[];for(let i=0;r.length<5&&i<8;i++){const t=inicioDoDia(Date.now())+i*DIA;if(new Date(t).getDay()!==0)r.push(t)}return r}
@@ -414,7 +460,7 @@ function waColeta(c,tipo,tam){
 function textoConfirmacao(c){return `Olá, ${primeiroNome(c.nome)}. Sua coleta está confirmada para ${diaTxt(c.dia)}, de ${c.periodo.toLowerCase()} (${PERIODOS[c.periodo]}), no endereço ${c.endereco}, ${c.bairro}. ${S.empresa.nome}.`}
 function cardColeta(c){
   const cl=S.clientes.find(x=>soDigitos(x.fone)===soDigitos(c.fone));
-  const mapa=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco+', '+c.bairro)}`;
+  const mapa=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco+', '+c.bairro+(c.cidade?', '+c.cidade:''))}`;
   const B={nova:['b-info','Novo pedido'],agendada:['b-prod','Agendada'],coletada:['b-pronta','Coletada'],cancelada:['b-neutro','Recusada']}[c.status];
   let acoes='';
   if(c.status==='nova')acoes=`<button class="btn btn-p btn-sm" data-a="col-confirmar" data-id="${c.id}">${ic('check',16)} Confirmar coleta</button>${waColeta(c,'conversa')}<button class="btn btn-ghost btn-sm btn-danger" data-a="col-recusar" data-id="${c.id}">Recusar</button>`;
@@ -423,8 +469,8 @@ function cardColeta(c){
   return `<article class="card coleta">
     <div class="os-l1"><span class="os-cli">${esc(c.nome)}</span><span class="badge ${B[0]}">${B[1]}</span></div>
     <div class="quando-col">${ic('relogio',16)}<span><b>${diaTxt(c.dia)[0].toUpperCase()+diaTxt(c.dia).slice(1)}</b>, ${c.periodo.toLowerCase()} · ${PERIODOS[c.periodo]}</span></div>
-    <div>${esc(c.endereco)} · ${esc(c.bairro)}${c.ref?`<div class="meta">${esc(c.ref)}</div>`:''}</div>
-    <div class="tags">${c.itens.map(i=>`<span class="tag">${esc(i)}</span>`).join('')}<span class="tag">${esc(c.qtd)}</span></div>
+    <div>${esc(c.endereco)} · ${esc(c.bairro)}${c.cidade?' · '+esc(c.cidade):''}${c.ref?`<div class="meta">${esc(c.ref)}</div>`:''}</div>
+    <div class="tags">${c.itens.map(i=>`<span class="tag">${esc(i)}</span>`).join('')}<span class="tag">${esc(c.qtd)}</span>${c.devolucao==='entrega'?`<span class="tag">${ic('caminhao',11)} entregar de volta</span>`:''}</div>
     ${c.obs?`<p class="meta">“${esc(c.obs)}”</p>`:''}
     <p class="meta">${cl?'Cliente já cadastrado':'Cliente novo'} · pedido ${c.origem==='link'?'pelo link':'por mensagem'} em ${ddh(c.criada)}</p>
     ${acoes?`<div class="os-acoes">${acoes}</div>`:''}
@@ -441,9 +487,10 @@ function vColetas(){
   return `<div class="page-h"><h1>Coletas</h1><button class="btn btn-sm" data-a="pedir-interno">${ic('mais',16)} Registrar pedido</button></div>
   <section class="card">
     <div><h2>Link de coleta</h2><p class="meta">Mande para os clientes, coloque na bio do Instagram e no status do WhatsApp. Cada pedido cai aqui.</p></div>
-    <div class="link-box sel">${ic('link',16)} <span>${esc(linkColeta())}</span></div>
+    <div class="link-box sel">${ic('link',16)} <span>${esc(linkColetaCurto())}</span></div>
+    ${S.empresa.whats?'':`<p class="aviso-whats">Cadastre o WhatsApp da lavanderia em Ajustes, na aba Empresa, para os pedidos chegarem no seu celular. <button class="btn btn-ghost btn-sm" data-a="ir-empresa">Cadastrar</button></p>`}
     <div class="os-acoes">
-      <button class="btn btn-p btn-sm" data-a="pedir">Ver como o cliente vê</button>
+      <a class="btn btn-p btn-sm" href="${esc(linkColeta())}" target="_blank" rel="noopener">Abrir a página de coleta</a>
       <a class="btn btn-wa btn-sm" href="${esc('https://wa.me/?text='+encodeURIComponent(msgDivulga()))}" target="_blank" rel="noopener">${ic('msg',16)} Divulgar no WhatsApp</a>
       <button class="btn btn-sm" data-a="copiar-link">Copiar link</button>
     </div>
@@ -451,43 +498,75 @@ function vColetas(){
   <div class="chips" role="group" aria-label="Filtrar coletas">${Object.entries(F).map(([k,[t,fn]])=>`<button class="chip" data-a="filtro-col" data-f="${k}" aria-pressed="${f===k}">${t} <small>${S.coletas.filter(fn).length}</small></button>`).join('')}</div>
   <div class="list">${l.length?l.map(cardColeta).join(''):`<div class="vazio">${ic('caminhao',28)}<p>${vazio}</p></div>`}</div>`;
 }
-function pedidoInicial(interno){const d=diasColeta();return{interno,nome:'',fone:'',endereco:'',bairro:'',ref:'',dia:d[1]||d[0],periodo:'Manhã',itens:[],qtd:'1 sacola',obs:'',erro:'',enviado:false}}
+function pedidoInicial(interno){const d=diasColeta();return{interno,nome:'',fone:'',cep:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'',ref:'',
+  dia:d[1]||d[0],periodo:'Manhã',itens:[],qtd:'1 sacola',devolucao:'loja',obs:'',erro:'',enviado:false,waAberto:false,cepEstado:'',cepBuscado:'',ultima:null}}
+const MSG_CEP={buscando:'Buscando o endereço…',ok:'Endereço encontrado. Falta o número.',erro:'Não achamos esse CEP. Preencha o endereço abaixo.',falha:'Não deu para buscar o CEP agora. Preencha o endereço abaixo.'};
 function vPedir(){
-  const p=ui.pedido,E=S.empresa;
-  const faixa=`<div class="visao-cli"><span>${p.interno?'Registrando um pedido que chegou por mensagem ou ligação':'Visão do cliente: é isto que ele abre pelo link'}</span><button class="btn btn-ghost btn-sm" data-a="ir" data-v="coletas">${p.interno?'Cancelar':'Voltar'}</button></div>`;
-  if(p.enviado)return faixa+`<section class="card pedido-ok"><span class="ok-ic">${ic('check',28)}</span><h1>Pedido enviado</h1>
-    <p>A ${esc(E.nome)} vai confirmar a coleta pelo WhatsApp ${esc(foneFmt(p.fone))}.</p>
-    <p class="meta">${diaTxt(p.dia)}, de ${p.periodo.toLowerCase()} (${PERIODOS[p.periodo]}) · ${esc(p.endereco)}</p>
-    <button class="btn btn-p btn-lg" data-a="ir-col-novas">Ver como a lavanderia recebe</button></section>`;
-  const campo=(k,rot,extra='')=>`<div class="campo"><label for="p-${k}">${rot}</label><input id="p-${k}" data-in="p-${k}" value="${esc(p[k])}" autocomplete="off" ${extra}></div>`;
-  return faixa+`
+  const p=ui.pedido,E=p.interno?{nome:S.empresa.nome,whats:''}:empresaPublica();
+  if(p.enviado){
+    const k=p.ultima,wa=!!E.whats;
+    return `<section class="card pedido-ok">
+      <span class="ok-ic">${ic(wa&&!p.waAberto?'msg':'check',28)}</span>
+      <h1>${wa&&!p.waAberto?'Falta enviar pelo WhatsApp':'Pedido enviado'}</h1>
+      <p>${wa?(p.waAberto?`Depois de enviar a mensagem, a ${esc(E.nome)} confirma a coleta com você pelo WhatsApp.`:`Toque no botão para mandar o pedido à ${esc(E.nome)}. A mensagem já vai pronta.`):`A ${esc(E.nome)} vai confirmar a coleta pelo WhatsApp ${esc(foneFmt(k.fone))}.`}</p>
+      ${wa?`<a class="btn btn-wa btn-lg" href="${esc(`https://wa.me/${waNum(E.whats)}?text=${encodeURIComponent(textoPedidoColeta(k,true))}`)}" target="_blank" rel="noopener" data-a="p-wa">${ic('msg')} ${p.waAberto?'Abrir o WhatsApp de novo':'Enviar pedido pelo WhatsApp'}</a>`:''}
+      <div class="msg-prev resumo">${esc(textoPedidoColeta(k,false))}</div>
+      <a class="btn btn-ghost btn-sm" href="${esc(baseApp())}">Demonstração: ver como a lavanderia recebe</a>
+    </section>`;
+  }
+  const campo=(k,rot,extra='')=>`<div class="campo"><label for="p-${k}">${rot}</label><input id="p-${k}" data-in="p-${k}" value="${esc(p[k])}" ${extra}></div>`;
+  return `${p.interno?`<div class="visao-cli"><span>Registrando um pedido que chegou por mensagem ou ligação</span><button class="btn btn-ghost btn-sm" data-a="ir" data-v="coletas">Cancelar</button></div>`:''}
   <section class="hero-col"><h1>${p.interno?'Registrar pedido de coleta':'Pedir coleta'}</h1><p class="meta">${p.interno?'Preencha com o que o cliente mandou. O pedido entra na lista de coletas.':`A ${esc(E.nome)} busca as peças na sua casa e avisa pelo WhatsApp quando estiverem prontas.`}</p></section>
   <section class="card"><h2>${p.interno?'Cliente':'Seus dados'}</h2>
-    ${campo('nome','Nome')}${campo('fone','WhatsApp','type="tel" inputmode="tel" placeholder="(11) 91234-5678"')}</section>
+    ${campo('nome','Nome',p.interno?'autocomplete="off"':'autocomplete="name"')}
+    ${campo('fone','WhatsApp',`type="tel" inputmode="tel" placeholder="(11) 91234-5678" ${p.interno?'autocomplete="off"':'autocomplete="tel"'}`)}</section>
   <section class="card"><h2>Onde buscar</h2>
-    ${campo('endereco','Rua e número','placeholder="Rua das Flores, 100, ap. 12"')}${campo('bairro','Bairro')}${campo('ref','Ponto de referência (opcional)')}</section>
+    <div class="grid2">${campo('cep','CEP','inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"')}<p id="cep-msg" class="meta cep-msg" aria-live="polite">${MSG_CEP[p.cepEstado]||'Digite o CEP e o endereço aparece sozinho.'}</p></div>
+    ${campo('rua','Rua','autocomplete="address-line1"')}
+    <div class="grid2">${campo('numero','Número','inputmode="numeric" autocomplete="off"')}${campo('complemento','Complemento','placeholder="Ap., bloco, casa" autocomplete="address-line2"')}</div>
+    <div class="grid2">${campo('bairro','Bairro','autocomplete="off"')}${campo('cidade','Cidade','autocomplete="address-level2"')}</div>
+    ${campo('ref','Ponto de referência (opcional)','autocomplete="off"')}</section>
   <section class="card"><h2>Quando</h2>
     <div class="chips quebra" role="group" aria-label="Dia">${diasColeta().map(t=>`<button class="chip" data-a="p-dia" data-d="${t}" aria-pressed="${p.dia===t}">${diaTxt(t)==='hoje'?'Hoje':diaTxt(t)==='amanhã'?'Amanhã':dsem(t)}</button>`).join('')}</div>
-    <div class="chips quebra" role="group" aria-label="Período">${Object.entries(PERIODOS).map(([k,h])=>`<button class="chip" data-a="p-per" data-v="${k}" aria-pressed="${p.periodo===k}">${k} <small>${h}</small></button>`).join('')}</div></section>
+    <div class="chips quebra" role="group" aria-label="Período">${Object.entries(PERIODOS).map(([k,hr])=>`<button class="chip" data-a="p-per" data-v="${k}" aria-pressed="${p.periodo===k}">${k} <small>${hr}</small></button>`).join('')}</div></section>
   <section class="card"><h2>O que vai mandar</h2>
     <div class="chips quebra" role="group" aria-label="Peças">${ITENS_COLETA.map(i=>`<button class="chip" data-a="p-item" data-v="${esc(i)}" aria-pressed="${p.itens.includes(i)}">${esc(i)}</button>`).join('')}</div>
     <p class="rot">Quantidade aproximada</p>
     <div class="chips quebra" role="group" aria-label="Quantidade">${QTD_COLETA.map(q=>`<button class="chip" data-a="p-qtd" data-v="${q}" aria-pressed="${p.qtd===q}">${q}</button>`).join('')}</div>
     <textarea data-in="p-obs" rows="2" placeholder="Alguma observação? Ex.: tocar o interfone, peça delicada" aria-label="Observação">${esc(p.obs)}</textarea></section>
+  <section class="card"><h2>Na volta</h2>
+    <div class="chips quebra" role="group" aria-label="Devolução">${[['loja','Busco na lavanderia'],['entrega','Entregar no mesmo endereço']].map(([k,t])=>`<button class="chip" data-a="p-dev" data-v="${k}" aria-pressed="${p.devolucao===k}">${t}</button>`).join('')}</div></section>
   ${p.erro?`<p class="alerta">${esc(p.erro)}</p>`:''}
-  <p class="meta">Os dados são usados só para a coleta e o atendimento da ${esc(E.nome)}.</p>
-  <button class="btn btn-p btn-lg" data-a="pedir-enviar">${ic('caminhao')} ${p.interno?'Registrar pedido':'Pedir coleta'}</button>`;
+  <p class="meta">${p.interno?'':`Os dados são usados só para a coleta e o atendimento da ${esc(E.nome)}. O CEP é consultado no ViaCEP para preencher o endereço.`}</p>
+  <button class="btn btn-p btn-lg" data-a="pedir-enviar">${ic('caminhao')} ${p.interno?'Registrar pedido':'Continuar'}</button>
+  ${p.interno?'':'<p class="rodape-col">Pedido feito pelo Diskall</p>'}`;
+}
+function msgCep(){const el=document.getElementById('cep-msg');if(el)el.textContent=MSG_CEP[ui.pedido.cepEstado]||''}
+async function buscarCep(d){
+  const p=ui.pedido;p.cepBuscado=d;p.cepEstado='buscando';msgCep();
+  const tenta=async url=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    try{const r=await fetch(url,{signal:ac.signal});if(r.status===404)return{erro:true};if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
+  let r=null,naoAchou=false;
+  try{const j=await tenta(`https://viacep.com.br/ws/${d}/json/`);if(j.erro)naoAchou=true;else r={rua:j.logradouro,bairro:j.bairro,cidade:j.localidade,uf:j.uf}}catch(e){}
+  if(!r&&!naoAchou){try{const j=await tenta(`https://brasilapi.com.br/api/cep/v1/${d}`);if(j.erro)naoAchou=true;else r={rua:j.street,bairro:j.neighborhood,cidade:j.city,uf:j.state}}catch(e){}}
+  if(ui.pedido!==p||p.cepBuscado!==d)return;
+  if(!r){p.cepEstado=naoAchou?'erro':'falha';msgCep();return}
+  p.rua=r.rua||p.rua;p.bairro=r.bairro||p.bairro;p.cidade=r.cidade?`${r.cidade}/${r.uf}`:p.cidade;p.cepEstado='ok';
+  render();const f=document.getElementById(p.rua?'p-numero':'p-rua');if(f)f.focus();
 }
 function enviarPedido(){
-  const p=ui.pedido,d=soDigitos(p.fone);
-  if(p.nome.trim().length<2){p.erro='Escreva o nome.';return}
+  const p=ui.pedido,d=soDigitos(p.fone),t=s=>String(s).trim();
+  if(t(p.nome).length<2){p.erro='Escreva o nome.';return}
   if(d.length<10||d.length>11){p.erro='Escreva o WhatsApp com DDD, por exemplo (11) 91234-5678.';return}
-  if(p.endereco.trim().length<5){p.erro='Escreva a rua e o número para a coleta.';return}
-  if(p.bairro.trim().length<2){p.erro='Escreva o bairro.';return}
+  if(p.cep&&soDigitos(p.cep).length!==8){p.erro='O CEP tem 8 números. Confira ou deixe em branco.';return}
+  if(t(p.rua).length<3){p.erro='Escreva a rua da coleta.';return}
+  if(!t(p.numero)){p.erro='Escreva o número da casa ou do prédio.';return}
+  if(t(p.bairro).length<2){p.erro='Escreva o bairro.';return}
   if(!p.itens.length){p.erro='Marque o que vai mandar.';return}
-  S.coletas.push({id:uid('k'),nome:p.nome.trim(),fone:d,endereco:p.endereco.trim(),bairro:p.bairro.trim(),ref:p.ref.trim(),dia:p.dia,periodo:p.periodo,
-    itens:p.itens.slice(),qtd:p.qtd,obs:p.obs.trim(),status:'nova',criada:Date.now(),origem:p.interno?'mensagem':'link',osId:null});
-  save();p.erro='';ui.topo=true;
+  const k={id:uid('k'),nome:t(p.nome),fone:d,endereco:`${t(p.rua)}, ${t(p.numero)}${t(p.complemento)?' - '+t(p.complemento):''}`,bairro:t(p.bairro),cidade:t(p.cidade),
+    cep:soDigitos(p.cep),ref:t(p.ref),dia:p.dia,periodo:p.periodo,itens:p.itens.slice(),qtd:p.qtd,obs:t(p.obs),devolucao:p.devolucao,
+    status:'nova',criada:Date.now(),origem:p.interno?'mensagem':'link',osId:null};
+  S.coletas.push(k);save();p.erro='';p.ultima=k;ui.topo=true;
   if(p.interno){ui.view='coletas';ui.filtroColeta='nova';toast('Pedido de coleta registrado')}else p.enviado=true;
 }
 function abrirOSDaColeta(id){
@@ -836,6 +915,7 @@ function vAjustes(){
       <div class="campo"><label for="e-prazo">Prazo padrão de entrega (dias)</label><input id="e-prazo" type="number" min="1" data-ch="emp-prazo" value="${E.prazoDias}"></div>
       <div class="campo"><label for="e-urg">Acréscimo de urgência (%)</label><input id="e-urg" type="number" min="0" data-ch="emp-urg" value="${E.urgencia}"></div>
       <div class="campo"><label for="e-lemb">Mensagem de lembrete de peça parada</label><textarea id="e-lemb" rows="3" data-ch="emp-lemb">${esc(E.msgLembrete)}</textarea></div>
+      <div class="campo"><label for="e-whats">WhatsApp da lavanderia</label><input id="e-whats" type="tel" inputmode="tel" data-ch="emp-whats" value="${esc(foneFmt(E.whats||''))}" placeholder="(11) 91234-5678"><p class="meta">Recebe os pedidos feitos pela página de coleta.</p></div>
       <div class="campo"><label for="e-termo">Termo de guarda no comprovante</label><textarea id="e-termo" rows="3" data-ch="emp-termo">${esc(E.termo)}</textarea></div>
       <p class="meta">Nas mensagens, use {cliente}, {os}, {pecas}, {total}, {saldo}, {prazo}, {pronta_em} e {empresa}.</p>
     </section>
@@ -967,6 +1047,9 @@ document.addEventListener('click',ev=>{
     /* coletas */
     case 'ir-col-novas':ui.view='coletas';ui.filtroColeta='nova';ui.topo=true;break;
     case 'filtro-col':ui.filtroColeta=el.dataset.f;break;
+    case 'ir-empresa':ui.view='ajustes';ui.aba='empresa';ui.topo=true;break;
+    case 'p-dev':ui.pedido.devolucao=el.dataset.v;break;
+    case 'p-wa':ui.pedido.waAberto=true;setTimeout(render,400);return;
     case 'pedir':ui.pedido=pedidoInicial(false);ui.view='pedir';ui.topo=true;break;
     case 'pedir-interno':ui.pedido=pedidoInicial(true);ui.view='pedir';ui.topo=true;break;
     case 'p-dia':ui.pedido.dia=+el.dataset.d;break;
@@ -978,7 +1061,7 @@ document.addEventListener('click',ev=>{
     case 'col-recusar':{const c=coletaPor(id);c.status='cancelada';save();toast('Pedido recusado. Ele fica em Feitas.');break}
     case 'col-os':abrirOSDaColeta(id);break;
     case 'wa-col':if(ui.sheet&&ui.sheet.tipo==='coleta-ok')ui.sheet=null;setTimeout(render,400);return;
-    case 'copiar-link':{const t='https://'+linkColeta();
+    case 'copiar-link':{const t=linkColeta();
       try{navigator.clipboard.writeText(t).then(()=>toast('Link copiado'),()=>toast('Não deu para copiar. Toque no link e copie.'))}catch(e){toast('Não deu para copiar. Toque no link e copie.')}
       return}
     /* nova OS */
@@ -1036,6 +1119,8 @@ document.addEventListener('input',ev=>{
   if(k==='qi'){n.qi=el.value;document.getElementById('tiles').innerHTML=tilesHTML();
     document.querySelectorAll('[data-a="cat"]').forEach(b=>b.setAttribute('aria-pressed',String(!n.qi&&n.cat===b.dataset.c)));return}
   if(k==='sh-valor'){ui.sheet.valor=el.value;return}
+  if(k==='p-cep'&&ui.pedido){const d=soDigitos(el.value).slice(0,8);el.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;ui.pedido.cep=el.value;
+    if(d.length===8&&d!==ui.pedido.cepBuscado)buscarCep(d);return}
   if(k.startsWith('p-')&&ui.pedido){ui.pedido[k.slice(2)]=el.value;return}
   if(n&&k in n){n[k]=el.value;if(k==='sinalOutro'){const f=document.getElementById('foot-in');if(f)f.innerHTML=footNova()}}
 });
@@ -1061,6 +1146,7 @@ document.addEventListener('change',ev=>{
     case 'emp-urg':E.urgencia=Math.max(0,parseFloat(el.value)||0);break;
     case 'emp-lemb':E.msgLembrete=el.value;break;
     case 'emp-termo':E.termo=el.value;break;
+    case 'emp-whats':E.whats=soDigitos(el.value).slice(0,11);el.value=foneFmt(E.whats);break;
     case 'qtd':{const n=ui.nova,c=n.carr.find(c=>c.itemId===el.dataset.id),v=Math.round(parseValor(el.value)*100)/100;
       if(c){if(v<=0)n.carr=n.carr.filter(x=>x!==c);else c.qtd=v}render();return}
     case 'urgente':ui.nova.urgente=el.checked;render();return;
@@ -1081,7 +1167,7 @@ function render(){
   const atual=(v==='os'||v==='recibo')?'inicio':v;
   const navB=(vv,icone,rot,extra='')=>`<button data-a="ir" data-v="${vv}" ${atual===vv?'aria-current="page"':''}>${ic(icone,20)}<span>${rot}</span>${extra}</button>`;
   document.getElementById('app').innerHTML=`
-  <header class="top"><div class="wrap"><span class="logo">${LOGO}</span><div class="top-t"><b>${esc(S.empresa.nome)}</b><small>${v==='pedir'&&!ui.pedido.interno?'Pedido de coleta':'Diskall · protótipo com dados fictícios'}</small></div></div></header>
+  <header class="top"><div class="wrap"><span class="logo">${LOGO}</span><div class="top-t"><b>${esc(v==='pedir'&&!ui.pedido.interno?empresaPublica().nome:S.empresa.nome)}</b><small>${v==='pedir'&&!ui.pedido.interno?'Pedido de coleta':'Diskall · protótipo com dados fictícios'}</small></div></div></header>
   <main class="wrap ${comFoot?'com-foot':''} ${v==='pedir'?'sem-nav':''}">${corpo}</main>
   ${comFoot?`<div class="foot"><div class="wrap" id="foot-in">${footNova()}</div></div>`:v==='nova'||v==='pedir'?'':`
   <nav class="nav" aria-label="Navegação"><div class="wrap">
@@ -1095,7 +1181,10 @@ function render(){
   if(ui.topo){window.scrollTo(0,0);ui.topo=false}
   if(ui.sheet){document.getElementById('toast').hidden=true;const s=document.querySelector('.sheet');const f=s&&s.querySelector('input,a,button');if(f&&ui.sheet.tipo!=='aviso')f.focus({preventScroll:true})}
 }
+if(MODO_COLETA){ui.view='pedir';ui.pedido=pedidoInicial(false);try{document.title=`Pedir coleta · ${empresaPublica().nome}`}catch(e){}}
+else importarDoLink();
 render();
+if(ui.msgInicial)toast(ui.msgInicial);
 </script>
 
 </body>

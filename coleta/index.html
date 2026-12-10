@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090e71">
+<meta name="description" content="Protótipo de demonstração do módulo de ordem de serviço do Diskall para lavanderias. Dados fictícios.">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Diskall Lavanderia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: coluna única de celular (até 680px) com cabeçalho fixo da marca, conteúdo em cartões e barra de navegação no rodapé. Tokens do design system Diskall. */
+:root{
+  --brand:#090e71;--on-brand:#fff;
+  --bg:#f4f5f9;--surface:#fff;--raised:#fff;--muted:#ecedf3;
+  --border:#d7d9e3;--border-strong:#82869c;
+  --ink:#262626;--ink-muted:#565a6e;--ink-subtle:#63677c;
+  --primary:#090e71;--primary-hover:#191e7a;--on-primary:#fff;--primary-soft:#e7e9f8;--focus:#3a47be;
+  --success:#17734a;--success-soft:#e2f3ea;--on-success:#fff;
+  --warning:#8f5300;--warning-soft:#fbefd9;
+  --danger:#b42318;--danger-soft:#fbe6e4;
+  --special:#5b3fb0;--special-soft:#eeeafb;
+  --scrim:rgb(11 13 31 / .45);
+  --f-display:"Nunito",Arial,sans-serif;--f-body:"DM Sans",Arial,sans-serif;
+  --r-sm:6px;--r-md:8px;--r-lg:12px;
+  --sh-sm:0 1px 2px rgb(9 14 113 / .06),0 1px 3px rgb(9 14 113 / .08);
+  --sh-md:0 10px 30px rgb(9 14 113 / .18);
+  --nav-h:64px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d1f;--surface:#141733;--raised:#1b1f42;--muted:#1a1e3d;--border:#2c3160;--border-strong:#6a70a8;
+  --ink:#e8e8e8;--ink-muted:#a6aac6;--ink-subtle:#8d92b4;
+  --primary:#8a95f0;--primary-hover:#a3acf4;--on-primary:#0b0d1f;--primary-soft:#232857;--focus:#a3acf4;
+  --success:#5ccb93;--success-soft:#12301f;--on-success:#0b0d1f;--warning:#f2b85b;--warning-soft:#36280f;
+  --danger:#f48a80;--danger-soft:#3a1715;--special:#b9a6f5;--special-soft:#2a2152;--scrim:rgb(0 0 0 / .6);
+  --sh-sm:0 1px 2px rgb(0 0 0 / .3);--sh-md:0 10px 30px rgb(0 0 0 / .5);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d1f;--surface:#141733;--raised:#1b1f42;--muted:#1a1e3d;--border:#2c3160;--border-strong:#6a70a8;
+  --ink:#e8e8e8;--ink-muted:#a6aac6;--ink-subtle:#8d92b4;
+  --primary:#8a95f0;--primary-hover:#a3acf4;--on-primary:#0b0d1f;--primary-soft:#232857;--focus:#a3acf4;
+  --success:#5ccb93;--success-soft:#12301f;--on-success:#0b0d1f;--warning:#f2b85b;--warning-soft:#36280f;
+  --danger:#f48a80;--danger-soft:#3a1715;--special:#b9a6f5;--special-soft:#2a2152;--scrim:rgb(0 0 0 / .6);
+  --sh-sm:0 1px 2px rgb(0 0 0 / .3);--sh-md:0 10px 30px rgb(0 0 0 / .5);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:22px;font-weight:800;line-height:1.2}
+h2{font-size:16px;font-weight:700}
+p{margin:0}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Cabeçalho */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.logo{flex:none;width:38px;height:38px;border-radius:var(--r-md);background:var(--brand);display:grid;place-items:center}
+.logo svg{width:26px;height:auto;display:block}
+.top-t{min-width:0;display:grid}
+.top-t b{font:700 16px var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-t small{color:var(--ink-muted);font-size:12px}
+
+main.wrap{display:grid;gap:16px;padding-block:16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
+main.com-foot{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* Navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:var(--nav-h);align-items:center}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;min-width:0;border:0;border-radius:var(--r-md);background:none;color:var(--ink-muted);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.nav button[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
+.nav .nav-nova{background:var(--primary);color:var(--on-primary)}
+.nav .nav-nova:hover{background:var(--primary-hover)}
+.nav .cont{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:var(--on-success);font-size:11px;display:grid;place-items:center}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;box-shadow:var(--sh-sm);white-space:nowrap}
+.btn:hover{background:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn-p:hover{background:var(--primary-hover)}
+.btn-wa{background:var(--success);border-color:var(--success);color:var(--on-success)}
+.btn-wa:hover{background:var(--success);filter:brightness(1.08)}
+.btn-lg{min-height:52px;font-size:16px;width:100%}
+.btn-sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn-ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--primary)}
+.btn-ghost:hover{background:var(--primary-soft)}
+.btn-icon{width:44px;padding:0}
+.btn-danger{color:var(--danger)}
+
+/* Campos */
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);min-height:44px;padding:8px 12px;width:100%}
+textarea{resize:vertical;min-height:72px}
+input::placeholder,textarea::placeholder{color:var(--ink-subtle)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 28%,transparent)}
+input[type="checkbox"]{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--primary);flex:none;box-shadow:none}
+.campo{display:grid;gap:6px}
+.campo label,.rot{font-size:13px;color:var(--ink-muted);font-weight:600}
+.busca{position:relative}
+.busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-subtle);pointer-events:none}
+.busca input{padding-left:44px;min-height:52px;font-size:16px;border-radius:var(--r-lg)}
+.money{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);padding-left:12px}
+.money span{color:var(--ink-muted);font-weight:600}
+.money input{border:0;box-shadow:none;font-variant-numeric:tabular-nums}
+.money:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 28%,transparent)}
+.money input:focus{box-shadow:none}
+
+/* Cartões e listas */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;display:grid;gap:12px;min-width:0}
+.list{display:grid;gap:8px}
+.meta{color:var(--ink-muted);font-size:14px}
+.sel{user-select:all}
+.txt-danger{color:var(--danger);font-weight:600}
+.page-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.page-h h1{flex:1;min-width:0}
+.dica{background:var(--primary-soft);border-radius:var(--r-lg);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.dica p{flex:1}
+.alerta{background:var(--danger-soft);color:var(--danger);border-radius:var(--r-lg);padding:12px 14px;font-weight:600;font-size:14px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:2px}
+.stat b{font:800 28px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--ink-muted);font-weight:500}
+.stat.perigo b{color:var(--danger)}
+.stat.ok b{color:var(--success)}
+.stat[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);background:var(--primary-soft)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:-2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.quebra{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.chip small{opacity:.8;font-weight:400}
+
+.os-card{cursor:pointer;gap:6px;padding:14px}
+.os-card:hover{border-color:var(--border-strong)}
+.os-l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.os-num{font:800 18px var(--f-display);font-variant-numeric:tabular-nums}
+.os-cli{font-weight:600}
+.os-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--r-sm);font-weight:600;font-size:12px;border:1px solid transparent;white-space:nowrap}
+.b-neutro{background:var(--muted);color:var(--ink-muted);border-color:var(--border)}
+.b-info{background:var(--primary-soft);color:var(--primary)}
+.b-prod{background:var(--warning-soft);color:var(--warning)}
+.b-pronta{background:var(--success-soft);color:var(--success)}
+.b-parada{background:var(--danger-soft);color:var(--danger)}
+.vazio{text-align:center;padding:32px 16px;color:var(--ink-muted);display:grid;gap:8px;justify-items:center}
+
+/* Nova OS: peças */
+.passos{display:flex;gap:6px;font-size:13px;color:var(--ink-muted);font-weight:600}
+.passos span{display:inline-flex;align-items:center;gap:6px}
+.passos i{font-style:normal;width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:var(--muted);font-size:12px}
+.passos .at{color:var(--primary)}
+.passos .at i{background:var(--primary);color:var(--on-primary)}
+.passos .ft i{background:var(--success);color:var(--on-success)}
+.cli-mini{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--muted);border-radius:var(--r-lg);padding:6px 6px 6px 14px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.tile-w{position:relative;min-width:0}
+.tile{width:100%;min-height:88px;text-align:left;padding:12px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;user-select:none;transition:transform .08s,background .12s}
+.tile:active{transform:scale(.97)}
+.tile .t-n{font-weight:600;line-height:1.25;padding-right:30px}
+.tile .t-p{color:var(--ink-muted);font-variant-numeric:tabular-nums;font-size:14px}
+.tile.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.qty{position:absolute;top:8px;right:8px;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:14px;display:grid;place-items:center;font-variant-numeric:tabular-nums;pointer-events:none}
+.minus{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px rgb(0 0 0 / .07)}
+.foot .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.foot .soma{flex:1;min-width:0;display:grid}
+.foot .soma b{font:800 22px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.foot .soma span{font-size:13px;color:var(--ink-muted)}
+.foot .btn{min-height:50px;padding:0 22px}
+
+.cli-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);color:var(--ink);cursor:pointer;min-height:56px}
+.cli-row:hover{border-color:var(--border-strong)}
+.cli-row b{display:block}
+.cli-row.novo{border-style:dashed;color:var(--primary);font-weight:600;justify-content:flex-start}
+
+.rev{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.rev:last-child{border-bottom:0}
+.rev .r-v{grid-column:1;font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.rev .stepper{grid-column:2;grid-row:1/3}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.stepper input{width:64px;text-align:center;min-height:40px;padding:4px;font-variant-numeric:tabular-nums}
+.stepper output{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:40px}
+.sw span{font-weight:500}
+
+/* Detalhe da OS */
+.etapas{list-style:none;margin:0;padding:0;display:grid}
+.etapas li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:7px 0;position:relative}
+.etapas li:not(:last-child)::before{content:"";position:absolute;left:12px;top:33px;bottom:-7px;width:2px;background:var(--border)}
+.etapas li.feito:not(:last-child)::before{background:var(--success)}
+.dot{width:26px;height:26px;border-radius:999px;border:2px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;position:relative;z-index:1;color:var(--on-success)}
+.feito .dot{background:var(--success);border-color:var(--success)}
+.atual .dot{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.atual .dot::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--primary)}
+.etapas b{font-weight:600}
+.atual b{color:var(--primary)}
+.etapas .quando{font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:11px;font-weight:600;color:var(--ink-muted);background:var(--muted);border-radius:var(--r-sm);padding:1px 6px;display:inline-flex;align-items:center;gap:3px}
+.acoes-col{display:grid;gap:8px}
+.linhas{display:grid;gap:6px}
+.linha{display:flex;justify-content:space-between;gap:12px}
+.linha span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.linha.tot{font-weight:700;border-top:1px solid var(--border);padding-top:8px}
+.linha.tot + .linha.tot{border-top:0;padding-top:0}
+.msg-prev{background:var(--muted);border-radius:var(--r-lg);padding:12px 14px;font-size:14px;white-space:pre-wrap}
+
+/* Comprovante */
+.recibo{background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--r-lg);padding:20px 18px;display:grid;gap:12px}
+.recibo .r-emp{text-align:center;font:700 15px var(--f-display)}
+.recibo .r-num{text-align:center;display:grid;gap:2px}
+.recibo .r-num small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);font-weight:600}
+.recibo .r-num b{font:800 52px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--primary)}
+.recibo hr{border:0;border-top:1px dashed var(--border-strong);margin:0;width:100%}
+.recibo .termo{font-size:12px;color:var(--ink-muted)}
+
+/* Ajustes */
+.item-ed{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--border)}
+.item-ed:last-of-type{border-bottom:0}
+.item-ed .l2{display:grid;grid-template-columns:1fr 112px 84px 44px;gap:8px}
+.etapa-ed{gap:10px}
+.et-h{display:flex;gap:6px;align-items:center}
+.et-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:700;font-size:14px}
+.et-h input{flex:1;min-width:0;font-weight:600}
+.et-h .btn-icon{width:40px;min-height:40px;box-shadow:none}
+.dias{display:inline-flex;align-items:center;gap:8px;flex:none}
+.dias input{width:72px;text-align:center}
+.fluxo-seq{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--ink-muted)}
+.fluxo-seq span{background:var(--muted);color:var(--ink);border-radius:var(--r-sm);padding:2px 8px;font-weight:500}
+
+/* Folha e aviso */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--raised);width:100%;max-width:680px;border-radius:18px 18px 0 0;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:var(--sh-md);display:grid;gap:14px;max-height:90vh;overflow:auto}
+.sheet-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-md);z-index:50;font-weight:600;font-size:14px;box-shadow:var(--sh-md);max-width:calc(100% - 32px);text-align:center}
+
+/* Coletas */
+main.sem-nav{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.dica-col{width:100%;text-align:left;border:0;cursor:pointer;color:var(--ink);align-items:center;background:var(--success-soft)}
+.dica-col>svg:first-child{color:var(--success);flex:none}
+.dica-col>svg:last-child{color:var(--ink-muted);flex:none}
+.link-box{display:flex;align-items:center;gap:8px;background:var(--muted);border-radius:var(--r-md);padding:10px 12px;font-weight:600;color:var(--primary);font-size:14px;min-width:0}
+.link-box span{word-break:break-all}
+.link-box svg{flex:none}
+.quando-col{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.quando-col svg{color:var(--ink-muted);flex:none}
+.coleta .os-cli{font-size:16px}
+.visao-cli{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--special-soft);color:var(--special);border-radius:var(--r-lg);padding:6px 6px 6px 14px;font-size:13px;font-weight:600}
+.visao-cli .btn{color:var(--special);flex:none}
+.hero-col{display:grid;gap:6px;padding-top:4px}
+.hero-col h1{font-size:26px}
+.pedido-ok{justify-items:center;text-align:center;padding:28px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.cep-msg{align-self:center;margin-top:22px}
+.resumo{text-align:left;width:100%}
+.aviso-whats{background:var(--warning-soft);color:var(--warning);border-radius:var(--r-md);padding:8px 8px 8px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aviso-whats .btn{color:var(--warning);flex:none}
+.rodape-col{text-align:center;color:var(--ink-subtle);font-size:12px}
+.ok-ic{width:60px;height:60px;border-radius:999px;background:var(--success-soft);color:var(--success);display:grid;place-items:center}
+
+@media (max-width:420px){
+  .item-ed .l2{grid-template-columns:1fr 1fr;}
+  .stat b{font-size:24px}
+}
+@media (min-width:700px){
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+const LOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="488.4 163.6 397.3 268.1" aria-hidden="true">
+<path d="M0 0 C3.40649229 3.14049415 5.69123739 6.34261686 6.23828125 11.05078125 C6.42001793 16.58896758 5.74513006 19.64755155 2 24 C-4.5776413 30.77110133 -14.70046137 31.37219488 -23.625 32.3125 C-33.48558687 33.524235 -42.00457496 35.82892386 -51 40 C-51.63486328 40.28472168 -52.26972656 40.56944336 -52.92382812 40.86279297 C-70.63455609 48.94521146 -84.21758596 62.74660861 -91.875 80.7734375 C-100.15936816 104.53346564 -102.19032918 129.69681475 -95 154 C-94.69964844 155.1034375 -94.39929688 156.206875 -94.08984375 157.34375 C-87.96549309 177.91732623 -73.92564192 192.49918476 -55.7421875 202.85546875 C-26.19400987 218.63917639 9.99436785 214.40730311 42 215 C42 149.66 42 84.32 42 17 C42.66 17 43.32 17 44 17 C44.8861336 15.67978068 45.70814872 14.31633406 46.5 12.9375 C52.21401956 4.13818659 61.04108463 -0.38518383 71 -3 C76.19617371 -3.54692195 81.35418245 -3.54106478 86.5703125 -3.49609375 C88.06086294 -3.49624927 89.55141377 -3.49774699 91.04196167 -3.50050354 C94.1534838 -3.50187994 97.26454082 -3.48946751 100.37597656 -3.46655273 C104.31230943 -3.4383197 108.24786261 -3.44087488 112.18425179 -3.45364285 C115.26118306 -3.46069256 118.33794282 -3.45270429 121.41485214 -3.44038582 C122.86332408 -3.43595016 124.311815 -3.43546321 125.76028824 -3.43945122 C159.97308057 -3.48953234 192.31967101 8.53218095 216.7578125 32.65625 C220.88137942 36.85324057 224.63337642 41.16799339 228 46 C228.639375 46.90105469 229.27875 47.80210937 229.9375 48.73046875 C234.364 55.41344628 237.65828573 62.37179863 240.75 69.75 C241.11472412 70.60561523 241.47944824 71.46123047 241.85522461 72.34277344 C248.18600439 88.02119806 249.67570134 102.81305712 249.57641602 119.60107422 C249.56254678 122.8639948 249.59675905 126.12403799 249.63476562 129.38671875 C249.68414653 142.66547092 248.23306076 154.4066896 244 167 C243.49738647 168.54397461 243.49738647 168.54397461 242.98461914 170.11914062 C242.14222958 172.55306339 241.23158666 174.93175708 240.25 177.3125 C239.91202393 178.13951416 239.57404785 178.96652832 239.22583008 179.81860352 C227.91748238 206.53117467 205.94988325 227.07637485 179.47021484 238.41162109 C175.35807909 240.07724616 171.20261256 241.57970482 167 243 C166.30648438 243.2386377 165.61296875 243.47727539 164.8984375 243.72314453 C155.3337836 246.87150977 145.84464348 247.41309503 135.8125 247.5625 C134.64130615 247.58957031 133.4701123 247.61664063 132.26342773 247.64453125 C122.98670999 247.60150567 122.98670999 247.60150567 119.31640625 244.6328125 C114.87590516 239.58576742 113.28909166 235.2810968 113.53125 228.6015625 C114.37248482 223.93270922 116.42471827 220.11642204 120 217 C126.26786416 214.0603148 132.88256704 213.35810507 139.6875 212.625 C160.97965775 209.97590071 179.90138707 200.8791065 193.578125 183.8984375 C194.04734375 183.27195312 194.5165625 182.64546875 195 182 C195.55171875 181.27039063 196.1034375 180.54078125 196.671875 179.7890625 C212.50940536 157.01385291 214.69486306 127.13947827 210.55126953 100.44970703 C206.80873029 79.62184077 196.80017913 61.21007433 180.3125 47.75 C157.32483756 31.82821741 132.00049832 30.74392227 105 30.375 C102.66404943 30.336727 100.32811157 30.29767023 97.9921875 30.2578125 C92.32823955 30.16284902 86.66421215 30.07752186 81 30 C81.00276538 30.9311497 81.00553076 31.8622994 81.00837994 32.82166576 C81.07508672 55.51680666 81.12432851 78.21193478 81.15543652 100.90715313 C81.17088137 111.88255493 81.19192524 122.85789182 81.22631836 133.83325195 C81.25629376 143.40344135 81.2755923 152.97358373 81.28226548 162.54381877 C81.28616397 167.60749023 81.29527605 172.67102718 81.31719017 177.73465538 C81.3376841 182.50919858 81.34380792 187.28355298 81.33932304 192.05813599 C81.34014251 193.8023106 81.34603077 195.5464921 81.35761642 197.29062843 C81.45608731 212.89137178 80.38237639 227.4672142 69.125 239.3125 C63.87816378 244.54835957 58.90468504 247.42856182 51.52389526 247.55322266 C50.72178619 247.54669678 49.91967712 247.5401709 49.09326172 247.53344727 C48.22864319 247.54206284 47.36402466 247.55067841 46.47320557 247.55955505 C43.62505768 247.58218019 40.7778984 247.57547328 37.9296875 247.56640625 C35.92733472 247.57164969 33.92498442 247.57792879 31.92263794 247.58518982 C27.7212566 247.59559262 23.5202138 247.59104372 19.31884766 247.57641602 C13.99482789 247.5593777 8.67190264 247.58253742 3.34800529 247.61790562 C-0.79453376 247.64014179 -4.93682255 247.63837322 -9.07940292 247.6301403 C-11.0381476 247.62933212 -12.99691286 247.63597311 -14.95560074 247.65091133 C-32.36120127 247.76315316 -49.16968508 245.10880503 -65.3125 238.3125 C-66.12533447 237.97710205 -66.93816895 237.6417041 -67.77563477 237.29614258 C-94.86681927 225.69547018 -118.53344818 203.46929334 -129.64038086 175.95214844 C-134.8456884 162.11976587 -139.08029952 147.73273107 -139.23828125 132.890625 C-139.24816574 132.1305011 -139.25805023 131.3703772 -139.26823425 130.58721924 C-139.59668267 98.79924752 -139.59668267 98.79924752 -135 85 C-134.72623535 84.15630859 -134.4524707 83.31261719 -134.17041016 82.44335938 C-125.50678544 56.39144073 -110.08067227 34.24858819 -87 19 C-85.54207031 18.00033203 -85.54207031 18.00033203 -84.0546875 16.98046875 C-64.31909426 4.04598847 -22.25224483 -12.36235824 0 0 Z " fill="#FFFFFF" transform="translate(632,180)"/>
+</svg>`;
+const ICONS={
+  busca:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  mais:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  menos:'<path d="M5 12h14"/>',
+  voltar:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  seta:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  balcao:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  relogio:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  ajustes:'<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+  msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  lixo:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  cima:'<path d="m18 15-6-6-6 6"/>',
+  baixo:'<path d="m6 9 6 6 6-6"/>',
+  fechar:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  recibo:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+  desfazer:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  dinheiro:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/>',
+  alerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  caminhao:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  mapa:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const DIA=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dd=ts=>new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const ddh=ts=>{const d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const dsem=ts=>new Date(ts).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+const diasDesde=ts=>Math.floor((Date.now()-ts)/DIA);
+const fimDoDia=ts=>{const d=new Date(ts);d.setHours(23,59,59,999);return d.getTime()};
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const parseValor=s=>{s=String(s??'').replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:0};
+const qtdTxt=(q,un)=>un==='peça'?`${q}×`:`${q.toLocaleString('pt-BR',{maximumFractionDigits:2})} ${un}`;
+const soDigitos=s=>String(s??'').replace(/\D/g,'');
+const foneFmt=f=>{const d=soDigitos(f);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return d};
+const waNum=f=>{const d=soDigitos(f);return d.length<=11?'55'+d:d};
+const primeiroNome=n=>String(n).trim().split(/\s+/)[0];
+
+/* ---------- Dados de exemplo (fictícios) ---------- */
+const MSG_PRONTA='Olá, {cliente}. Sua OS {os} está pronta para retirada na {empresa}. Valor a pagar: {saldo}. Atendemos de segunda a sábado, das 8h às 18h.';
+function seed(){
+  const now=Date.now();
+  const usos=[9,7,5,3,2,6,2,1,8,4,3,3,4,1,2,1,1,1,5,2];
+  const itens=[
+    ['Camisa','Roupas',12],['Calça','Roupas',15],['Camiseta','Roupas',9],['Vestido','Roupas',30],['Saia','Roupas',18],
+    ['Jaqueta','Roupas',45],['Casaco de lã','Roupas',55],['Terno (2 peças)','Roupas',60],
+    ['Edredom casal','Cama e banho',55],['Edredom solteiro','Cama e banho',45],['Cobertor','Cama e banho',40],
+    ['Jogo de lençol','Cama e banho',25],['Toalha de banho','Cama e banho',8],['Travesseiro','Cama e banho',30],
+    ['Tênis','Especiais',35],['Vestido de festa','Especiais',90],['Cortina','Especiais',22,'m'],['Tapete pequeno','Especiais',50],
+    ['Lavagem','Por peso',18,'kg'],['Lavar e passar','Por peso',26,'kg']
+  ].map((r,i)=>({id:'i'+(i+1),nome:r[0],cat:r[1],preco:r[2],un:r[3]||'peça',usos:usos[i]}));
+  const et=(nome,o={})=>({id:uid('e'),nome,avisar:!!o.avisar,msg:o.msg||'',cobrar:!!o.cobrar,parada:o.parada||0});
+  const fluxos=[
+    {id:'f1',nome:'Lavar e passar',etapas:[et('Recebida'),et('Lavando'),et('Passando'),et('Pronta',{avisar:true,msg:MSG_PRONTA,parada:7}),et('Retirada',{cobrar:true})]},
+    {id:'f2',nome:'Lavagem a seco',etapas:[et('Recebida'),et('Na lavagem a seco'),et('Conferência'),et('Pronta',{avisar:true,msg:MSG_PRONTA,parada:7}),et('Retirada',{cobrar:true})]},
+    {id:'f3',nome:'Só passar',etapas:[et('Recebida'),et('Passando'),et('Pronta',{avisar:true,msg:MSG_PRONTA,parada:5}),et('Retirada',{cobrar:true})]}
+  ];
+  const clientes=[['Ana Souza'],['Bruno Lima'],['Carla Mendes'],['Diego Rocha'],['Elaine Castro'],['Fábio Nunes'],['Gabriela Pires'],['Hélio Martins']]
+    .map((c,i)=>({id:'c'+(i+1),nome:c[0],fone:'0090000000'+(i+1)}));
+  let n=1033;
+  const mk=(ci,linhas,fi,ei,criadaD,etapaD,pagoFrac,nAvisos,extra={})=>{
+    const f=fluxos[fi],criada=now-criadaD*DIA,ult=now-etapaD*DIA,hist=[];
+    for(let k=0;k<=ei;k++)hist.push({etapaId:f.etapas[k].id,em:ei===0?criada:criada+(ult-criada)*k/ei});
+    const its=linhas.map(([ii,q])=>{const it=itens[ii];return{itemId:it.id,nome:it.nome,preco:it.preco,un:it.un,qtd:q}});
+    const o={id:uid('o'),num:n++,clienteId:clientes[ci].id,fluxoId:f.id,itens:its,hist,criada,
+      prazo:fimDoDia(criada+(fi===1?5:3)*DIA),urgente:false,pagamentos:[],avisos:[],avarias:extra.avarias||[],obs:extra.obs||''};
+    const tot=its.reduce((s,l)=>s+l.preco*l.qtd,0);
+    if(pagoFrac>0)o.pagamentos.push({valor:Math.round(tot*pagoFrac*100)/100,forma:pagoFrac<1?'Pix':'Cartão de débito',em:criada});
+    for(let a=0;a<nAvisos;a++)o.avisos.push({em:ult+(0.15+a*0.55)*etapaD*DIA,tipo:a?'lembrete':'pronta'});
+    return o;
+  };
+  const os=[
+    mk(0,[[8,1],[11,2]],0,3,15,12,0,2,{avarias:['Mancha']}),
+    mk(1,[[5,1],[1,2]],0,3,11,9,0.5,1),
+    mk(2,[[15,1]],1,3,10,8,1,1,{avarias:['Peça delicada'],obs:'Bordado na barra. Passar pelo avesso.'}),
+    mk(2,[[6,1]],0,4,9,2,1,1),
+    mk(3,[[16,6]],0,4,8,0.2,1,1),
+    mk(3,[[0,6],[1,3]],0,3,4,1,0,1),
+    mk(4,[[18,4.5]],0,2,2,0.3,0,0),
+    mk(5,[[7,1],[0,2]],1,1,3,2,0.5,0),
+    mk(6,[[9,2],[13,2]],0,1,1,0.5,0,0),
+    mk(7,[[14,2]],0,0,0.4,0.4,0,0,{avarias:['Sola descolando']}),
+    mk(0,[[0,5]],2,1,1,0.2,1,0),
+    mk(1,[[10,1]],0,0,0.05,0.05,0,0)
+  ];
+  const base={v:1,dica:true,itens,fluxos,clientes,os,
+    empresa:{nome:'Lavanderia Modelo',prazoDias:3,urgencia:30,proximo:n,fluxoPadrao:'f1',
+      msgLembrete:'Olá, {cliente}. Suas peças da OS {os} estão prontas desde {pronta_em} e aguardam retirada na {empresa}. Valor a pagar: {saldo}.',
+      termo:'Confira as peças na retirada. As peças prontas ficam guardadas por 30 dias; depois disso, vamos entrar em contato de novo para combinar a retirada. Informe o número da OS ao retirar.'}};
+  base.coletas=seedColetas(base);
+  return base;
+}
+function inicioDoDia(ts){const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()}
+function seedColetas(B){
+  const now=Date.now(),hoje=inicioDoDia(now);
+  const k=(nome,fone,endereco,bairro,ref,diaOff,periodo,itens,qtd,obs,status,criadaH,origem)=>
+    ({id:uid('k'),nome,fone,endereco,bairro,ref,dia:hoje+diaOff*DIA,periodo,itens,qtd,obs,status,criada:now-criadaH*3600e3,origem,osId:null});
+  return[
+    k('Juliana Prado','00900000011','Rua das Acácias, 120','Jardim Primavera','Portão verde',0,'Tarde',['Edredom ou cobertor','Roupas do dia a dia'],'2 sacolas','Tem cachorro, toque o interfone.','nova',1.5,'link'),
+    k('Marcos Teixeira','00900000012','Av. Central, 845, ap. 32','Centro','',1,'Manhã',['Roupa social'],'1 sacola','São 4 camisas e 2 calças sociais.','nova',0.3,'link'),
+    k(B.clientes[1].nome,B.clientes[1].fone,'Rua Sete de Setembro, 56','Vila Nova','Casa dos fundos',0,'Manhã',['Tênis','Roupas do dia a dia'],'1 sacola','','agendada',20,'whatsapp')
+  ];
+}
+
+const KEY='diskall-lavanderia-demo-v1';
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||seed();
+if(!S.coletas){S.coletas=seedColetas(S);save()}
+let ui={view:'inicio',filtro:'producao',busca:'',osId:null,nova:null,aba:'precos',fluxoEdit:null,sheet:null,topo:false};
+
+/* ---------- Coletas ---------- */
+const PERIODOS={'Manhã':'8h às 12h','Tarde':'13h às 18h'};
+const ITENS_COLETA=['Roupas do dia a dia','Roupa social','Edredom ou cobertor','Cortina','Tênis','Tapete','Outro'];
+const QTD_COLETA=['1 sacola','2 sacolas','3 ou mais'];
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PAGES='https://diskall.github.io/demo-lavanderia/';
+const MODO_COLETA=/\/coleta(\/(index\.html)?)?$/.test(location.pathname)||location.hash==='#coleta';
+function baseApp(){try{if(/\.github\.io$/.test(location.hostname))return location.origin+location.pathname.replace(/coleta\/(index\.html)?$/,'').replace(/index\.html$/,'')}catch(e){}return PAGES}
+const linkColetaCurto=()=>baseApp().replace(/^https?:\/\//,'')+'coleta/';
+const linkColeta=()=>{const w=soDigitos(S.empresa.whats);return `${baseApp()}coleta/?n=${encodeURIComponent(S.empresa.nome)}${w?'&w='+waNum(w):''}`};
+const msgDivulga=()=>`Precisa lavar roupa e não tem tempo de trazer? A ${S.empresa.nome} busca na sua casa. Peça a coleta por aqui: ${linkColeta()}`;
+function empresaPublica(){
+  if(!MODO_COLETA)return{nome:S.empresa.nome,whats:soDigitos(S.empresa.whats)};
+  const q=new URLSearchParams(location.search);
+  return{nome:(q.get('n')||S.empresa.nome).slice(0,80),whats:soDigitos(q.get('w')||S.empresa.whats).slice(0,15)};
+}
+const fmtCep=c=>{const d=soDigitos(c);return d.length===8?d.slice(0,5)+'-'+d.slice(5):d};
+const b64u=s=>{let b='';new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const deb64u=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))};
+function codificaColeta(k){return b64u(JSON.stringify({i:k.id,n:k.nome,f:k.fone,e:k.endereco,b:k.bairro,c:k.cidade,z:k.cep,r:k.ref,d:k.dia,p:k.periodo,t:k.itens,q:k.qtd,o:k.obs,w:k.devolucao,cr:k.criada}))}
+function textoPedidoColeta(k,comLink){
+  const L=[];
+  if(comLink)L.push('*Pedido de coleta*');
+  L.push(`Nome: ${k.nome}`,`WhatsApp: ${foneFmt(k.fone)}`,`Endereço: ${k.endereco}, ${k.bairro}${k.cidade?', '+k.cidade:''}${k.cep?', CEP '+fmtCep(k.cep):''}`);
+  if(k.ref)L.push(`Referência: ${k.ref}`);
+  L.push(`Quando: ${dsem(k.dia)}, ${k.periodo.toLowerCase()} (${PERIODOS[k.periodo]})`,`Peças: ${k.itens.join(', ')} · ${k.qtd}`,
+    `Na volta: ${k.devolucao==='entrega'?'entregar no mesmo endereço':'busco na lavanderia'}`);
+  if(k.obs)L.push(`Observação: ${k.obs}`);
+  if(comLink)L.push('',`Abrir no Diskall: ${baseApp()}#coleta=${codificaColeta(k)}`);
+  return L.join('\n');
+}
+function importarDoLink(){
+  const m=location.hash.match(/^#coleta=([A-Za-z0-9_-]+)$/);if(!m)return;
+  try{
+    const o=JSON.parse(deb64u(m[1])),txt=(v,n)=>String(v??'').slice(0,n);
+    if(!o||typeof o.i!=='string'||!isFinite(+o.d))throw new Error('pedido inválido');
+    if(!S.coletas.some(c=>c.id===o.i)){
+      S.coletas.push({id:txt(o.i,40),nome:txt(o.n,80),fone:soDigitos(o.f).slice(0,15),endereco:txt(o.e,160),bairro:txt(o.b,80),cidade:txt(o.c,80),
+        cep:soDigitos(o.z).slice(0,8),ref:txt(o.r,120),dia:+o.d,periodo:o.p==='Tarde'?'Tarde':'Manhã',
+        itens:Array.isArray(o.t)?o.t.slice(0,10).map(x=>txt(x,40)):[],qtd:txt(o.q,20),obs:txt(o.o,400),
+        devolucao:o.w==='entrega'?'entrega':'loja',status:'nova',criada:isFinite(+o.cr)?+o.cr:Date.now(),origem:'link',osId:null});
+      save();ui.msgInicial=`Pedido de coleta de ${txt(o.n,80)} recebido`;
+    }else ui.msgInicial='Esse pedido de coleta já estava na lista';
+    ui.view='coletas';ui.filtroColeta='nova';
+  }catch(e){ui.msgInicial='Não deu para ler esse pedido de coleta.'}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+const coletaPor=id=>S.coletas.find(c=>c.id===id);
+function diaTxt(ts){const d=Math.round((inicioDoDia(ts)-inicioDoDia(Date.now()))/DIA);return d===0?'hoje':d===1?'amanhã':dsem(ts)}
+function diasColeta(){const r=[];for(let i=0;r.length<5&&i<8;i++){const t=inicioDoDia(Date.now())+i*DIA;if(new Date(t).getDay()!==0)r.push(t)}return r}
+function waColeta(c,tipo,tam){
+  const t=tipo==='confirmar'?textoConfirmacao(c):'';
+  const rot=tipo==='confirmar'?'Enviar confirmação no WhatsApp':'Conversa';
+  return `<a class="btn btn-wa ${tam==='lg'?'btn-lg':'btn-sm'}" href="${esc(`https://wa.me/${waNum(c.fone)}${t?'?text='+encodeURIComponent(t):''}`)}" target="_blank" rel="noopener" data-a="wa-col">${ic('msg',tam==='lg'?18:16)} ${rot}</a>`;
+}
+function textoConfirmacao(c){return `Olá, ${primeiroNome(c.nome)}. Sua coleta está confirmada para ${diaTxt(c.dia)}, de ${c.periodo.toLowerCase()} (${PERIODOS[c.periodo]}), no endereço ${c.endereco}, ${c.bairro}. ${S.empresa.nome}.`}
+function cardColeta(c){
+  const cl=S.clientes.find(x=>soDigitos(x.fone)===soDigitos(c.fone));
+  const mapa=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco+', '+c.bairro+(c.cidade?', '+c.cidade:''))}`;
+  const B={nova:['b-info','Novo pedido'],agendada:['b-prod','Agendada'],coletada:['b-pronta','Coletada'],cancelada:['b-neutro','Recusada']}[c.status];
+  let acoes='';
+  if(c.status==='nova')acoes=`<button class="btn btn-p btn-sm" data-a="col-confirmar" data-id="${c.id}">${ic('check',16)} Confirmar coleta</button>${waColeta(c,'conversa')}<button class="btn btn-ghost btn-sm btn-danger" data-a="col-recusar" data-id="${c.id}">Recusar</button>`;
+  else if(c.status==='agendada')acoes=`<button class="btn btn-p btn-sm" data-a="col-os" data-id="${c.id}">${ic('check',16)} Coletei, abrir OS</button><a class="btn btn-sm" href="${esc(mapa)}" target="_blank" rel="noopener">${ic('mapa',16)} Mapa</a>${waColeta(c,'conversa')}`;
+  else if(c.osId&&osPor(c.osId))acoes=`<button class="btn btn-sm" data-a="abrir" data-id="${c.osId}">Ver OS ${osPor(c.osId).num}</button>`;
+  return `<article class="card coleta">
+    <div class="os-l1"><span class="os-cli">${esc(c.nome)}</span><span class="badge ${B[0]}">${B[1]}</span></div>
+    <div class="quando-col">${ic('relogio',16)}<span><b>${diaTxt(c.dia)[0].toUpperCase()+diaTxt(c.dia).slice(1)}</b>, ${c.periodo.toLowerCase()} · ${PERIODOS[c.periodo]}</span></div>
+    <div>${esc(c.endereco)} · ${esc(c.bairro)}${c.cidade?' · '+esc(c.cidade):''}${c.ref?`<div class="meta">${esc(c.ref)}</div>`:''}</div>
+    <div class="tags">${c.itens.map(i=>`<span class="tag">${esc(i)}</span>`).join('')}<span class="tag">${esc(c.qtd)}</span>${c.devolucao==='entrega'?`<span class="tag">${ic('caminhao',11)} entregar de volta</span>`:''}</div>
+    ${c.obs?`<p class="meta">“${esc(c.obs)}”</p>`:''}
+    <p class="meta">${cl?'Cliente já cadastrado':'Cliente novo'} · pedido ${c.origem==='link'?'pelo link':'por mensagem'} em ${ddh(c.criada)}</p>
+    ${acoes?`<div class="os-acoes">${acoes}</div>`:''}
+  </article>`;
+}
+function vColetas(){
+  const f=ui.filtroColeta||'nova';
+  const F={nova:['Novas',c=>c.status==='nova'],agendada:['Agendadas',c=>c.status==='agendada'],feitas:['Feitas',c=>c.status==='coletada'||c.status==='cancelada']};
+  let l=S.coletas.filter(F[f][1]);
+  if(f==='nova')l.sort((a,b)=>b.criada-a.criada);
+  else if(f==='agendada')l.sort((a,b)=>a.dia-b.dia||(a.periodo===b.periodo?0:a.periodo==='Manhã'?-1:1));
+  else l.sort((a,b)=>(b.coletadaEm||b.criada)-(a.coletadaEm||a.criada));
+  const vazio={nova:'Nenhum pedido novo. Quando um cliente pedir coleta pelo link, o pedido aparece aqui.',agendada:'Nenhuma coleta agendada.',feitas:'Nenhuma coleta feita ainda.'}[f];
+  return `<div class="page-h"><h1>Coletas</h1><button class="btn btn-sm" data-a="pedir-interno">${ic('mais',16)} Registrar pedido</button></div>
+  <section class="card">
+    <div><h2>Link de coleta</h2><p class="meta">Mande para os clientes, coloque na bio do Instagram e no status do WhatsApp. Cada pedido cai aqui.</p></div>
+    <div class="link-box sel">${ic('link',16)} <span>${esc(linkColetaCurto())}</span></div>
+    ${S.empresa.whats?'':`<p class="aviso-whats">Cadastre o WhatsApp da lavanderia em Ajustes, na aba Empresa, para os pedidos chegarem no seu celular. <button class="btn btn-ghost btn-sm" data-a="ir-empresa">Cadastrar</button></p>`}
+    <div class="os-acoes">
+      <a class="btn btn-p btn-sm" href="${esc(linkColeta())}" target="_blank" rel="noopener">Abrir a página de coleta</a>
+      <a class="btn btn-wa btn-sm" href="${esc('https://wa.me/?text='+encodeURIComponent(msgDivulga()))}" target="_blank" rel="noopener">${ic('msg',16)} Divulgar no WhatsApp</a>
+      <button class="btn btn-sm" data-a="copiar-link">Copiar link</button>
+    </div>
+  </section>
+  <div class="chips" role="group" aria-label="Filtrar coletas">${Object.entries(F).map(([k,[t,fn]])=>`<button class="chip" data-a="filtro-col" data-f="${k}" aria-pressed="${f===k}">${t} <small>${S.coletas.filter(fn).length}</small></button>`).join('')}</div>
+  <div class="list">${l.length?l.map(cardColeta).join(''):`<div class="vazio">${ic('caminhao',28)}<p>${vazio}</p></div>`}</div>`;
+}
+function pedidoInicial(interno){const d=diasColeta();return{interno,nome:'',fone:'',cep:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'',ref:'',
+  dia:d[1]||d[0],periodo:'Manhã',itens:[],qtd:'1 sacola',devolucao:'loja',obs:'',erro:'',enviado:false,waAberto:false,cepEstado:'',cepBuscado:'',ultima:null}}
+const MSG_CEP={buscando:'Buscando o endereço…',ok:'Endereço encontrado. Falta o número.',erro:'Não achamos esse CEP. Preencha o endereço abaixo.',falha:'Não deu para buscar o CEP agora. Preencha o endereço abaixo.'};
+function vPedir(){
+  const p=ui.pedido,E=p.interno?{nome:S.empresa.nome,whats:''}:empresaPublica();
+  if(p.enviado){
+    const k=p.ultima,wa=!!E.whats;
+    return `<section class="card pedido-ok">
+      <span class="ok-ic">${ic(wa&&!p.waAberto?'msg':'check',28)}</span>
+      <h1>${wa&&!p.waAberto?'Falta enviar pelo WhatsApp':'Pedido enviado'}</h1>
+      <p>${wa?(p.waAberto?`Depois de enviar a mensagem, a ${esc(E.nome)} confirma a coleta com você pelo WhatsApp.`:`Toque no botão para mandar o pedido à ${esc(E.nome)}. A mensagem já vai pronta.`):`A ${esc(E.nome)} vai confirmar a coleta pelo WhatsApp ${esc(foneFmt(k.fone))}.`}</p>
+      ${wa?`<a class="btn btn-wa btn-lg" href="${esc(`https://wa.me/${waNum(E.whats)}?text=${encodeURIComponent(textoPedidoColeta(k,true))}`)}" target="_blank" rel="noopener" data-a="p-wa">${ic('msg')} ${p.waAberto?'Abrir o WhatsApp de novo':'Enviar pedido pelo WhatsApp'}</a>`:''}
+      <div class="msg-prev resumo">${esc(textoPedidoColeta(k,false))}</div>
+      <a class="btn btn-ghost btn-sm" href="${esc(baseApp())}">Demonstração: ver como a lavanderia recebe</a>
+    </section>`;
+  }
+  const campo=(k,rot,extra='')=>`<div class="campo"><label for="p-${k}">${rot}</label><input id="p-${k}" data-in="p-${k}" value="${esc(p[k])}" ${extra}></div>`;
+  return `${p.interno?`<div class="visao-cli"><span>Registrando um pedido que chegou por mensagem ou ligação</span><button class="btn btn-ghost btn-sm" data-a="ir" data-v="coletas">Cancelar</button></div>`:''}
+  <section class="hero-col"><h1>${p.interno?'Registrar pedido de coleta':'Pedir coleta'}</h1><p class="meta">${p.interno?'Preencha com o que o cliente mandou. O pedido entra na lista de coletas.':`A ${esc(E.nome)} busca as peças na sua casa e avisa pelo WhatsApp quando estiverem prontas.`}</p></section>
+  <section class="card"><h2>${p.interno?'Cliente':'Seus dados'}</h2>
+    ${campo('nome','Nome',p.interno?'autocomplete="off"':'autocomplete="name"')}
+    ${campo('fone','WhatsApp',`type="tel" inputmode="tel" placeholder="(11) 91234-5678" ${p.interno?'autocomplete="off"':'autocomplete="tel"'}`)}</section>
+  <section class="card"><h2>Onde buscar</h2>
+    <div class="grid2">${campo('cep','CEP','inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"')}<p id="cep-msg" class="meta cep-msg" aria-live="polite">${MSG_CEP[p.cepEstado]||'Digite o CEP e o endereço aparece sozinho.'}</p></div>
+    ${campo('rua','Rua','autocomplete="address-line1"')}
+    <div class="grid2">${campo('numero','Número','inputmode="numeric" autocomplete="off"')}${campo('complemento','Complemento','placeholder="Ap., bloco, casa" autocomplete="address-line2"')}</div>
+    <div class="grid2">${campo('bairro','Bairro','autocomplete="off"')}${campo('cidade','Cidade','autocomplete="address-level2"')}</div>
+    ${campo('ref','Ponto de referência (opcional)','autocomplete="off"')}</section>
+  <section class="card"><h2>Quando</h2>
+    <div class="chips quebra" role="group" aria-label="Dia">${diasColeta().map(t=>`<button class="chip" data-a="p-dia" data-d="${t}" aria-pressed="${p.dia===t}">${diaTxt(t)==='hoje'?'Hoje':diaTxt(t)==='amanhã'?'Amanhã':dsem(t)}</button>`).join('')}</div>
+    <div class="chips quebra" role="group" aria-label="Período">${Object.entries(PERIODOS).map(([k,hr])=>`<button class="chip" data-a="p-per" data-v="${k}" aria-pressed="${p.periodo===k}">${k} <small>${hr}</small></button>`).join('')}</div></section>
+  <section class="card"><h2>O que vai mandar</h2>
+    <div class="chips quebra" role="group" aria-label="Peças">${ITENS_COLETA.map(i=>`<button class="chip" data-a="p-item" data-v="${esc(i)}" aria-pressed="${p.itens.includes(i)}">${esc(i)}</button>`).join('')}</div>
+    <p class="rot">Quantidade aproximada</p>
+    <div class="chips quebra" role="group" aria-label="Quantidade">${QTD_COLETA.map(q=>`<button class="chip" data-a="p-qtd" data-v="${q}" aria-pressed="${p.qtd===q}">${q}</button>`).join('')}</div>
+    <textarea data-in="p-obs" rows="2" placeholder="Alguma observação? Ex.: tocar o interfone, peça delicada" aria-label="Observação">${esc(p.obs)}</textarea></section>
+  <section class="card"><h2>Na volta</h2>
+    <div class="chips quebra" role="group" aria-label="Devolução">${[['loja','Busco na lavanderia'],['entrega','Entregar no mesmo endereço']].map(([k,t])=>`<button class="chip" data-a="p-dev" data-v="${k}" aria-pressed="${p.devolucao===k}">${t}</button>`).join('')}</div></section>
+  ${p.erro?`<p class="alerta">${esc(p.erro)}</p>`:''}
+  <p class="meta">${p.interno?'':`Os dados são usados só para a coleta e o atendimento da ${esc(E.nome)}. O CEP é consultado no ViaCEP para preencher o endereço.`}</p>
+  <button class="btn btn-p btn-lg" data-a="pedir-enviar">${ic('caminhao')} ${p.interno?'Registrar pedido':'Continuar'}</button>
+  ${p.interno?'':'<p class="rodape-col">Pedido feito pelo Diskall</p>'}`;
+}
+function msgCep(){const el=document.getElementById('cep-msg');if(el)el.textContent=MSG_CEP[ui.pedido.cepEstado]||''}
+async function buscarCep(d){
+  const p=ui.pedido;p.cepBuscado=d;p.cepEstado='buscando';msgCep();
+  const tenta=async url=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    try{const r=await fetch(url,{signal:ac.signal});if(r.status===404)return{erro:true};if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
+  let r=null,naoAchou=false;
+  try{const j=await tenta(`https://viacep.com.br/ws/${d}/json/`);if(j.erro)naoAchou=true;else r={rua:j.logradouro,bairro:j.bairro,cidade:j.localidade,uf:j.uf}}catch(e){}
+  if(!r&&!naoAchou){try{const j=await tenta(`https://brasilapi.com.br/api/cep/v1/${d}`);if(j.erro)naoAchou=true;else r={rua:j.street,bairro:j.neighborhood,cidade:j.city,uf:j.state}}catch(e){}}
+  if(ui.pedido!==p||p.cepBuscado!==d)return;
+  if(!r){p.cepEstado=naoAchou?'erro':'falha';msgCep();return}
+  p.rua=r.rua||p.rua;p.bairro=r.bairro||p.bairro;p.cidade=r.cidade?`${r.cidade}/${r.uf}`:p.cidade;p.cepEstado='ok';
+  render();const f=document.getElementById(p.rua?'p-numero':'p-rua');if(f)f.focus();
+}
+function enviarPedido(){
+  const p=ui.pedido,d=soDigitos(p.fone),t=s=>String(s).trim();
+  if(t(p.nome).length<2){p.erro='Escreva o nome.';return}
+  if(d.length<10||d.length>11){p.erro='Escreva o WhatsApp com DDD, por exemplo (11) 91234-5678.';return}
+  if(p.cep&&soDigitos(p.cep).length!==8){p.erro='O CEP tem 8 números. Confira ou deixe em branco.';return}
+  if(t(p.rua).length<3){p.erro='Escreva a rua da coleta.';return}
+  if(!t(p.numero)){p.erro='Escreva o número da casa ou do prédio.';return}
+  if(t(p.bairro).length<2){p.erro='Escreva o bairro.';return}
+  if(!p.itens.length){p.erro='Marque o que vai mandar.';return}
+  const k={id:uid('k'),nome:t(p.nome),fone:d,endereco:`${t(p.rua)}, ${t(p.numero)}${t(p.complemento)?' - '+t(p.complemento):''}`,bairro:t(p.bairro),cidade:t(p.cidade),
+    cep:soDigitos(p.cep),ref:t(p.ref),dia:p.dia,periodo:p.periodo,itens:p.itens.slice(),qtd:p.qtd,obs:t(p.obs),devolucao:p.devolucao,
+    status:'nova',criada:Date.now(),origem:p.interno?'mensagem':'link',osId:null};
+  S.coletas.push(k);save();p.erro='';p.ultima=k;ui.topo=true;
+  if(p.interno){ui.view='coletas';ui.filtroColeta='nova';toast('Pedido de coleta registrado')}else p.enviado=true;
+}
+function abrirOSDaColeta(id){
+  const c=coletaPor(id),d=soDigitos(c.fone);
+  let cl=S.clientes.find(x=>soDigitos(x.fone)===d);
+  if(!cl){cl={id:uid('c'),nome:c.nome,fone:d};S.clientes.push(cl);save()}
+  ui.nova=novaInicial();ui.nova.clienteId=cl.id;ui.nova.passo=2;ui.nova.coletaId=c.id;
+  ui.view='nova';ui.topo=true;
+}
+
+/* ---------- Regras da OS ---------- */
+const cli=id=>S.clientes.find(c=>c.id===id)||{nome:'Cliente removido',fone:''};
+const osPor=id=>S.os.find(o=>o.id===id);
+const fluxoDe=o=>S.fluxos.find(f=>f.id===o.fluxoId)||S.fluxos[0];
+const etapaIdx=o=>{const f=fluxoDe(o),id=o.hist[o.hist.length-1].etapaId,i=f.etapas.findIndex(e=>e.id===id);return i<0?0:i};
+const etapa=o=>fluxoDe(o).etapas[etapaIdx(o)];
+const ehFinal=o=>etapaIdx(o)===fluxoDe(o).etapas.length-1;
+const idxPronta=f=>{const i=f.etapas.findIndex(e=>e.avisar);return i<0?Math.max(0,f.etapas.length-2):i};
+const ehPronta=o=>!ehFinal(o)&&etapaIdx(o)>=idxPronta(fluxoDe(o));
+const desdeEtapa=o=>o.hist[o.hist.length-1].em;
+const diasParada=o=>{const e=etapa(o);if(!e.parada||ehFinal(o))return 0;const d=diasDesde(desdeEtapa(o));return d>=e.parada?d:0};
+const subtotal=o=>o.itens.reduce((s,l)=>s+l.preco*l.qtd,0);
+const total=o=>Math.round(subtotal(o)*(o.urgente?1+S.empresa.urgencia/100:1)*100)/100;
+const pago=o=>o.pagamentos.reduce((s,p)=>s+p.valor,0);
+const saldo=o=>Math.max(0,Math.round((total(o)-pago(o))*100)/100);
+const pecas=o=>o.itens.reduce((s,l)=>s+(l.un==='peça'?l.qtd:1),0);
+const pecasTxt=o=>o.itens.map(l=>`${qtdTxt(l.qtd,l.un)} ${l.nome}`).join(', ');
+const atrasada=o=>!ehFinal(o)&&!ehPronta(o)&&Date.now()>o.prazo;
+
+function preenche(tpl,o){
+  const c=cli(o.clienteId);
+  const pr=fluxoDe(o).etapas[idxPronta(fluxoDe(o))];
+  const hp=[...o.hist].reverse().find(h=>h.etapaId===pr.id);
+  const sd=saldo(o);
+  return String(tpl||'')
+    .replaceAll('{cliente}',primeiroNome(c.nome)).replaceAll('{os}',o.num).replaceAll('{empresa}',S.empresa.nome)
+    .replaceAll('{total}',brl(total(o))).replaceAll('{saldo}',sd>0?brl(sd):'nada, já está pago')
+    .replaceAll('{pecas}',pecasTxt(o)).replaceAll('{prazo}',dd(o.prazo)).replaceAll('{pronta_em}',dd(hp?hp.em:desdeEtapa(o)));
+}
+function comprovanteTexto(o){
+  const c=cli(o.clienteId);
+  const L=[S.empresa.nome,`Comprovante da OS ${o.num}, recebida em ${ddh(o.criada)}`,`Cliente: ${c.nome}`,'',
+    ...o.itens.map(l=>`${qtdTxt(l.qtd,l.un)} ${l.nome}: ${brl(l.preco*l.qtd)}`)];
+  if(o.urgente)L.push(`Urgência: ${brl(total(o)-subtotal(o))}`);
+  L.push('',`Total: ${brl(total(o))}`,`Pago: ${brl(pago(o))}`,`A pagar na retirada: ${brl(saldo(o))}`,`Previsão de entrega: ${dd(o.prazo)}`);
+  if(o.avarias.length)L.push(`Observado na entrega: ${o.avarias.join(', ')}`);
+  L.push('',S.empresa.termo);
+  return L.join('\n');
+}
+function waHref(o,tipo){
+  const c=cli(o.clienteId);let t='';
+  if(tipo==='pronta')t=preenche(etapa(o).msg||MSG_PRONTA,o);
+  else if(tipo==='lembrete')t=preenche(S.empresa.msgLembrete,o);
+  else if(tipo==='comprovante')t=comprovanteTexto(o);
+  return `https://wa.me/${waNum(c.fone)}${t?'?text='+encodeURIComponent(t):''}`;
+}
+function waBtn(o,tipo,tam){
+  const rot={pronta:'Avisar no WhatsApp',lembrete:'Lembrar no WhatsApp',comprovante:'Enviar comprovante no WhatsApp',conversa:'Conversa'}[tipo];
+  return `<a class="btn btn-wa ${tam==='sm'?'btn-sm':tam==='lg'?'btn-lg':''}" href="${esc(waHref(o,tipo))}" target="_blank" rel="noopener" data-a="wa" data-id="${o.id}" data-tipo="${tipo}">${ic('msg',tam==='sm'?16:18)} ${rot}</a>`;
+}
+function badge(o){
+  const e=etapa(o),i=etapaIdx(o);
+  if(ehFinal(o))return `<span class="badge b-neutro">${esc(e.nome)}</span>`;
+  if(diasParada(o))return `<span class="badge b-parada">${ic('alerta',12)} ${esc(e.nome)} · parada</span>`;
+  if(ehPronta(o))return `<span class="badge b-pronta">${esc(e.nome)}</span>`;
+  if(i===0)return `<span class="badge b-info">${esc(e.nome)}</span>`;
+  return `<span class="badge b-prod">${esc(e.nome)}</span>`;
+}
+
+/* ---------- Balcão ---------- */
+const FILTROS={
+  producao:{nome:'Em produção',f:o=>!ehFinal(o)&&!ehPronta(o)},
+  prontas:{nome:'Prontas',f:o=>ehPronta(o)},
+  paradas:{nome:'Paradas',f:o=>diasParada(o)>0},
+  retiradas:{nome:'Retiradas',f:o=>ehFinal(o)},
+  todas:{nome:'Todas',f:()=>true}
+};
+function osFiltradas(){
+  let l=S.os.slice();const q=ui.busca.trim().toLowerCase();
+  if(q){const dg=soDigitos(q);l=l.filter(o=>{const c=cli(o.clienteId);return String(o.num).includes(q)||c.nome.toLowerCase().includes(q)||(dg.length>=3&&soDigitos(c.fone).includes(dg))})}
+  else l=l.filter(FILTROS[ui.filtro].f);
+  return l.sort((a,b)=>{
+    if(ehFinal(a)!==ehFinal(b))return ehFinal(a)?1:-1;
+    if(ehFinal(a))return desdeEtapa(b)-desdeEtapa(a);
+    const pa=diasParada(a),pb=diasParada(b);if(pa!==pb)return pb-pa;
+    return a.prazo-b.prazo;
+  });
+}
+function cardOS(o){
+  const c=cli(o.clienteId),f=fluxoDe(o),i=etapaIdx(o),prox=f.etapas[i+1],dp=diasParada(o),np=pecas(o);
+  let al='';if(dp)al=` · <span class="txt-danger">parada há ${dp} dias</span>`;else if(atrasada(o))al=` · <span class="txt-danger">atrasada</span>`;
+  const quando=ehFinal(o)?`retirada em ${dd(desdeEtapa(o))}`:`prazo ${dd(o.prazo)}`;
+  return `<article class="card os-card" data-a="abrir" data-id="${o.id}" tabindex="0" aria-label="OS ${o.num}, ${esc(c.nome)}">
+    <div class="os-l1"><span class="os-num">OS ${o.num}</span>${badge(o)}</div>
+    <div class="os-cli">${esc(c.nome)}</div>
+    <div class="meta">${np} ${np===1?'peça':'peças'} · ${brl(total(o))} · ${quando}${al}</div>
+    ${prox?`<div class="os-acoes"><button class="btn btn-sm" data-a="avancar" data-id="${o.id}">${ic('seta',16)} ${esc(prox.nome)}</button>${etapa(o).avisar?waBtn(o,o.avisos.length?'lembrete':'pronta','sm'):''}</div>`:''}
+  </article>`;
+}
+function listaHTML(){
+  const l=osFiltradas();
+  if(!l.length)return `<div class="vazio">${ic('balcao',28)}<p>${ui.busca?'Nenhuma OS encontrada para essa busca.':'Nenhuma OS nesta lista.'}</p></div>`;
+  return l.map(cardOS).join('');
+}
+function vInicio(){
+  const nProd=S.os.filter(FILTROS.producao.f).length,nPr=S.os.filter(FILTROS.prontas.f).length,nPa=S.os.filter(FILTROS.paradas.f).length;
+  const st=(f,n,rot,cls)=>`<button class="stat ${cls}" data-a="filtro" data-f="${f}" aria-pressed="${!ui.busca&&ui.filtro===f}"><b>${n}</b><span>${rot}</span></button>`;
+  return `
+  ${S.dica?`<div class="dica"><p><b>Protótipo de demonstração.</b> Os dados são fictícios e ficam só neste aparelho. Para ver o aviso chegando no WhatsApp, crie uma OS com o seu próprio número.</p><button class="btn btn-ghost btn-sm" data-a="dica-ok">Entendi</button></div>`:''}
+  ${(()=>{const nc=S.coletas.filter(c=>c.status==='nova').length;return nc?`<button class="dica dica-col" data-a="ir-col-novas">${ic('caminhao',22)}<p><b>${nc} ${nc===1?'pedido de coleta novo':'pedidos de coleta novos'}.</b> Toque para confirmar o horário com o cliente.</p>${ic('seta')}</button>`:''})()}
+  <div class="busca">${ic('busca',20)}<input id="q" type="search" data-in="q" placeholder="Buscar por OS, nome ou telefone" value="${esc(ui.busca)}" autocomplete="off" aria-label="Buscar OS"></div>
+  <div class="stats">${st('producao',nProd,'Em produção','')}${st('prontas',nPr,'Prontas','ok')}${st('paradas',nPa,'Paradas','perigo')}</div>
+  <div class="chips" role="group" aria-label="Filtrar OS">${Object.entries(FILTROS).map(([k,v])=>`<button class="chip" data-a="filtro" data-f="${k}" aria-pressed="${!ui.busca&&ui.filtro===k}">${v.nome}</button>`).join('')}</div>
+  <div id="lista" class="list">${listaHTML()}</div>`;
+}
+
+/* ---------- Detalhe da OS ---------- */
+function vOS(){
+  const o=osPor(ui.osId);if(!o){ui.view='inicio';return vInicio()}
+  const c=cli(o.clienteId),f=fluxoDe(o),i=etapaIdx(o),prox=f.etapas[i+1],e=etapa(o),dp=diasParada(o),sd=saldo(o);
+  const quando=id=>{const h=[...o.hist].reverse().find(h=>h.etapaId===id);return h?ddh(h.em):''};
+  const etapasHTML=f.etapas.map((et,k)=>`<li class="${k<i?'feito':k===i?'atual':''}">
+      <span class="dot">${k<i?ic('check',14):''}</span>
+      <div><b>${esc(et.nome)}</b>${tagsEtapa(et)}</div>
+      <span class="quando">${k<=i?quando(et.id):''}</span></li>`).join('');
+  return `
+  <div class="page-h"><button class="btn btn-ghost btn-icon" data-a="ir" data-v="inicio" aria-label="Voltar ao balcão">${ic('voltar')}</button><h1>OS ${o.num}</h1>${badge(o)}</div>
+  ${dp?`<div class="alerta">Pronta há ${dp} dias e ainda não retirada. ${o.avisos.length?`Último aviso em ${ddh(o.avisos[o.avisos.length-1].em)}.`:'O cliente ainda não foi avisado.'}</div>`:''}
+  <section class="card" style="grid-template-columns:1fr auto;align-items:center">
+    <div style="min-width:0"><b>${esc(c.nome)}</b><div class="meta sel">${esc(foneFmt(c.fone))}</div></div>${waBtn(o,'conversa','sm')}
+  </section>
+  <section class="card">
+    <h2>Etapas · ${esc(f.nome)}</h2>
+    <ol class="etapas">${etapasHTML}</ol>
+    <div class="acoes-col">
+      ${prox?`<button class="btn btn-p btn-lg" data-a="avancar" data-id="${o.id}">${prox.cobrar&&sd>0?ic('dinheiro'):ic('seta')} ${prox.cobrar&&sd>0?`Receber ${brl(sd)} e marcar ${esc(prox.nome)}`:`Avançar para ${esc(prox.nome)}`}</button>`:`<p class="meta">${esc(e.nome)} em ${ddh(desdeEtapa(o))}.</p>`}
+      ${e.avisar&&!ehFinal(o)?waBtn(o,o.avisos.length?'lembrete':'pronta','lg'):''}
+      ${i>0?`<button class="btn btn-ghost btn-sm" data-a="voltar" data-id="${o.id}">${ic('desfazer',16)} Voltar para ${esc(f.etapas[i-1].nome)}</button>`:''}
+    </div>
+    ${o.avisos.length?`<p class="meta">Avisos abertos no WhatsApp: ${o.avisos.map(a=>ddh(a.em)).join('; ')}.</p>`:''}
+  </section>
+  <section class="card">
+    <h2>Peças</h2>
+    <div class="linhas">
+      ${o.itens.map(l=>`<div class="linha"><span>${qtdTxt(l.qtd,l.un)} ${esc(l.nome)}</span><span>${brl(l.preco*l.qtd)}</span></div>`).join('')}
+      ${o.urgente?`<div class="linha meta"><span>Urgência (+${S.empresa.urgencia}%)</span><span>${brl(total(o)-subtotal(o))}</span></div>`:''}
+      <div class="linha tot"><span>Total</span><span>${brl(total(o))}</span></div>
+      ${o.pagamentos.map(p=>`<div class="linha meta"><span>Pago em ${dd(p.em)} · ${esc(p.forma)}</span><span>${brl(p.valor)}</span></div>`).join('')}
+      <div class="linha tot"><span>A pagar</span><span>${brl(sd)}</span></div>
+    </div>
+    ${sd>0?`<button class="btn btn-sm" data-a="pagar" data-id="${o.id}" style="justify-self:start">${ic('dinheiro',16)} Registrar pagamento</button>`:''}
+  </section>
+  ${o.avarias.length||o.obs?`<section class="card"><h2>Observações da entrega</h2>
+    ${o.avarias.length?`<div class="chips quebra">${o.avarias.map(a=>`<span class="badge b-prod">${esc(a)}</span>`).join('')}</div>`:''}
+    ${o.obs?`<p>${esc(o.obs)}</p>`:''}</section>`:''}
+  <section class="card" style="grid-template-columns:1fr auto;align-items:center">
+    <p class="meta">Recebida em ${ddh(o.criada)}. Prazo ${dsem(o.prazo)}.${o.coletaId&&coletaPor(o.coletaId)?` Coletada em ${esc(coletaPor(o.coletaId).endereco)}.`:''}</p>
+    <button class="btn btn-sm" data-a="recibo" data-id="${o.id}">${ic('recibo',16)} Comprovante</button>
+  </section>`;
+}
+function tagsEtapa(et){
+  const t=[];
+  if(et.avisar)t.push(`<span class="tag">${ic('msg',11)} avisa no WhatsApp</span>`);
+  if(et.cobrar)t.push(`<span class="tag">${ic('dinheiro',11)} cobra o saldo</span>`);
+  if(et.parada)t.push(`<span class="tag">${ic('relogio',11)} parada após ${et.parada} dias</span>`);
+  return t.length?`<div class="tags">${t.join('')}</div>`:'';
+}
+function reciboHTML(o){
+  const c=cli(o.clienteId);
+  return `<div class="recibo">
+    <div class="r-emp">${esc(S.empresa.nome)}</div>
+    <div class="r-num"><small>Ordem de serviço</small><b>${o.num}</b></div>
+    <div class="linhas">
+      <div class="linha"><span>Cliente</span><span>${esc(c.nome)}</span></div>
+      <div class="linha"><span>Recebida</span><span>${ddh(o.criada)}</span></div>
+      <div class="linha"><span>Previsão</span><span>${dsem(o.prazo)}</span></div>
+      <div class="linha"><span>Serviço</span><span>${esc(fluxoDe(o).nome)}</span></div>
+    </div>
+    <hr>
+    <div class="linhas">${o.itens.map(l=>`<div class="linha"><span>${qtdTxt(l.qtd,l.un)} ${esc(l.nome)}</span><span>${brl(l.preco*l.qtd)}</span></div>`).join('')}
+      ${o.urgente?`<div class="linha"><span>Urgência</span><span>${brl(total(o)-subtotal(o))}</span></div>`:''}
+      <div class="linha tot"><span>Total</span><span>${brl(total(o))}</span></div>
+      <div class="linha"><span>Pago</span><span>${brl(pago(o))}</span></div>
+      <div class="linha tot"><span>A pagar na retirada</span><span>${brl(saldo(o))}</span></div>
+    </div>
+    ${o.avarias.length?`<hr><p class="meta">Observado na entrega: ${esc(o.avarias.join(', '))}${o.obs?'. '+esc(o.obs):''}</p>`:''}
+    <hr><p class="termo">${esc(S.empresa.termo)}</p>
+  </div>`;
+}
+function vRecibo(){
+  const o=osPor(ui.osId);if(!o){ui.view='inicio';return vInicio()}
+  return `<div class="page-h"><button class="btn btn-ghost btn-icon" data-a="abrir" data-id="${o.id}" aria-label="Voltar à OS">${ic('voltar')}</button><h1>Comprovante</h1></div>
+  ${reciboHTML(o)}${waBtn(o,'comprovante','lg')}`;
+}
+
+/* ---------- Paradas ---------- */
+function vParadas(){
+  const l=S.os.filter(o=>diasParada(o)>0).sort((a,b)=>diasParada(b)-diasParada(a));
+  const aReceber=l.reduce((s,o)=>s+saldo(o),0);
+  return `<div class="page-h"><h1>Peças paradas</h1></div>
+  <p class="meta">OS prontas que passaram do prazo de retirada definido em cada fluxo. ${l.length?`São ${l.length} OS, com ${brl(aReceber)} a receber.`:''}</p>
+  <div class="list">${l.length?l.map(o=>{const c=cli(o.clienteId),dp=diasParada(o);return `
+    <article class="card os-card" data-a="abrir" data-id="${o.id}" tabindex="0">
+      <div class="os-l1"><span class="os-num">OS ${o.num}</span><span class="badge b-parada">${dp} dias</span></div>
+      <div class="os-cli">${esc(c.nome)}</div>
+      <div class="meta">${esc(pecasTxt(o))} · a pagar ${brl(saldo(o))}</div>
+      <div class="meta">${o.avisos.length?`${o.avisos.length} ${o.avisos.length===1?'aviso':'avisos'}, o último em ${ddh(o.avisos[o.avisos.length-1].em)}`:'Ainda sem aviso'}</div>
+      <div class="os-acoes">${waBtn(o,o.avisos.length?'lembrete':'pronta','sm')}<button class="btn btn-sm" data-a="avancar" data-id="${o.id}">${ic('check',16)} Registrar retirada</button></div>
+    </article>`}).join(''):`<div class="vazio">${ic('check',28)}<p>Nenhuma peça parada. Tudo que ficou pronto foi retirado dentro do prazo.</p></div>`}</div>`;
+}
+
+/* ---------- Nova OS ---------- */
+const AVARIAS=['Mancha','Botão faltando','Rasgado','Desbotado','Zíper com defeito','Peça delicada'];
+const FORMAS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito'];
+function novaInicial(){return{passo:1,clienteId:null,qc:'',novoCli:false,nNome:'',nFone:'',erro:'',carr:[],cat:'Mais usados',qi:'',
+  fluxoId:S.empresa.fluxoPadrao,prazoDias:S.empresa.prazoDias,urgente:false,sinal:'nada',sinalOutro:'',forma:'Pix',avarias:[],obs:'',osId:null}}
+const qtdNo=(n,id)=>{const c=n.carr.find(c=>c.itemId===id);return c?c.qtd:0};
+const itemPor=id=>S.itens.find(i=>i.id===id);
+function totNova(n){const sub=n.carr.reduce((s,c)=>{const it=itemPor(c.itemId);return s+(it?it.preco*c.qtd:0)},0);return Math.round(sub*(n.urgente?1+S.empresa.urgencia/100:1)*100)/100}
+function pecasNova(n){return n.carr.reduce((s,c)=>{const it=itemPor(c.itemId);return s+(it&&it.un==='peça'?c.qtd:1)},0)}
+function valorSinal(n,tot){if(n.sinal==='metade')return Math.round(tot/2*100)/100;if(n.sinal==='tudo')return tot;if(n.sinal==='outro')return Math.min(tot,parseValor(n.sinalOutro));return 0}
+function passos(p){
+  const P=['Cliente','Peças','Conferir'];
+  return `<div class="passos">${P.map((t,k)=>`<span class="${k+1<p?'ft':k+1===p?'at':''}"><i>${k+1<p?'✓':k+1}</i>${t}</span>`).join('<span aria-hidden="true">·</span>')}</div>`;
+}
+function clientesRes(){
+  const n=ui.nova,q=n.qc.trim().toLowerCase(),dg=soDigitos(q);
+  const ult=id=>{let m=0;S.os.forEach(o=>{if(o.clienteId===id&&o.criada>m)m=o.criada});return m};
+  let l=S.clientes.slice();
+  if(q)l=l.filter(c=>c.nome.toLowerCase().includes(q)||(dg.length>=3&&soDigitos(c.fone).includes(dg)));
+  l.sort((a,b)=>ult(b.id)-ult(a.id));
+  const rot=q?'':'<p class="rot">Clientes recentes</p>';
+  return rot+l.slice(0,6).map(c=>`<button class="cli-row" data-a="cli-sel" data-id="${c.id}"><span><b>${esc(c.nome)}</b><span class="meta">${esc(foneFmt(c.fone))}</span></span>${ic('seta')}</button>`).join('')
+    +`<button class="cli-row novo" data-a="cli-novo">${ic('mais')} Cadastrar ${q?`“${esc(n.qc.trim())}”`:'cliente novo'}</button>`;
+}
+function tilesHTML(){
+  const n=ui.nova,q=n.qi.trim().toLowerCase();
+  let l=S.itens.slice();
+  if(q)l=l.filter(i=>i.nome.toLowerCase().includes(q));
+  else if(n.cat!=='Mais usados')l=l.filter(i=>i.cat===n.cat);
+  if(!q&&n.cat==='Mais usados')l.sort((a,b)=>(b.usos||0)-(a.usos||0));
+  if(!l.length)return `<div class="vazio" style="grid-column:1/-1"><p>Nenhuma peça com esse nome. Cadastre em Ajustes, na tabela de preços.</p></div>`;
+  return l.map(i=>{const qt=qtdNo(n,i.id);return `<div class="tile-w">
+    <button class="tile ${qt?'on':''}" data-a="add" data-id="${i.id}" aria-label="Adicionar ${esc(i.nome)}"><span class="t-n">${esc(i.nome)}</span><span class="t-p">${brl(i.preco)}${i.un!=='peça'?' / '+i.un:''}</span>${qt?`<span class="qty">${i.un==='peça'?qt:qt.toLocaleString('pt-BR')}</span>`:''}</button>
+    ${qt?`<button class="minus" data-a="sub" data-id="${i.id}" aria-label="Tirar ${esc(i.nome)}">${ic('menos',16)}</button>`:''}</div>`}).join('');
+}
+function footNova(){
+  const n=ui.nova,tot=totNova(n),np=pecasNova(n);
+  if(n.passo===2)return `<div class="soma"><b>${brl(tot)}</b><span>${np} ${np===1?'peça':'peças'}</span></div><button class="btn btn-p" data-a="passo" data-p="3" ${n.carr.length?'':'disabled'}>Conferir ${ic('seta')}</button>`;
+  const s=valorSinal(n,tot);
+  return `<div class="soma"><b>${brl(tot)}</b><span>${s>0?`${brl(s)} agora · ${brl(Math.max(0,tot-s))} na retirada`:'Tudo na retirada'}</span></div><button class="btn btn-p" data-a="gerar" ${n.carr.length?'':'disabled'}>${ic('check')} Gerar OS</button>`;
+}
+function vNova(){
+  const n=ui.nova;
+  if(n.passo===1){
+    return `<div class="page-h"><button class="btn btn-ghost btn-icon" data-a="ir" data-v="inicio" aria-label="Cancelar">${ic('fechar')}</button><h1>Nova OS</h1></div>
+    ${passos(1)}
+    ${n.novoCli?`<section class="card"><h2>Cliente novo</h2>
+      <div class="campo"><label for="nNome">Nome</label><input id="nNome" data-in="nNome" value="${esc(n.nNome)}" autocomplete="off"></div>
+      <div class="campo"><label for="nFone">WhatsApp</label><input id="nFone" type="tel" inputmode="tel" data-in="nFone" value="${esc(n.nFone)}" placeholder="(11) 91234-5678" autocomplete="off"></div>
+      ${n.erro?`<p class="txt-danger">${esc(n.erro)}</p>`:''}
+      <div class="sheet-acoes"><button class="btn" data-a="cli-cancela">Voltar</button><button class="btn btn-p" data-a="cli-salvar">Salvar e seguir</button></div></section>`
+    :`<div class="busca">${ic('busca',20)}<input id="qc" type="search" data-in="qc" placeholder="Nome ou telefone do cliente" value="${esc(n.qc)}" autocomplete="off" aria-label="Buscar cliente"></div>
+      <div id="res-cli" class="list">${clientesRes()}</div>`}`;
+  }
+  const c=cli(n.clienteId);
+  const cliMini=`<div class="cli-mini"><span>Cliente: <b>${esc(c.nome)}</b></span><button class="btn btn-ghost btn-sm" data-a="passo" data-p="1">Trocar</button></div>`;
+  if(n.passo===2){
+    const cats=['Mais usados',...new Set(S.itens.map(i=>i.cat))];
+    return `<div class="page-h"><button class="btn btn-ghost btn-icon" data-a="passo" data-p="1" aria-label="Voltar">${ic('voltar')}</button><h1>Nova OS</h1></div>
+    ${passos(2)}${cliMini}
+    <div class="busca">${ic('busca',20)}<input id="qi" type="search" data-in="qi" placeholder="Buscar peça" value="${esc(n.qi)}" autocomplete="off" aria-label="Buscar peça"></div>
+    <div class="chips" role="group" aria-label="Categorias">${cats.map(k=>`<button class="chip" data-a="cat" data-c="${esc(k)}" aria-pressed="${!n.qi&&n.cat===k}">${esc(k)}</button>`).join('')}</div>
+    <div id="tiles" class="tiles">${tilesHTML()}</div>`;
+  }
+  if(n.passo===3){
+    const tot=totNova(n);
+    const prazos=[1,2,3,5,7];
+    return `<div class="page-h"><button class="btn btn-ghost btn-icon" data-a="passo" data-p="2" aria-label="Voltar às peças">${ic('voltar')}</button><h1>Conferir OS</h1></div>
+    ${passos(3)}${cliMini}
+    <section class="card"><h2>Peças</h2><div>
+      ${n.carr.map(cr=>{const it=itemPor(cr.itemId);if(!it)return'';return `<div class="rev">
+        <span><b>${esc(it.nome)}</b></span>
+        <span class="r-v">${brl(it.preco)}${it.un!=='peça'?' / '+it.un:''} · ${brl(it.preco*cr.qtd)}</span>
+        <span class="stepper"><button data-a="sub" data-id="${it.id}" aria-label="Menos ${esc(it.nome)}">${ic('menos',16)}</button>
+        ${it.un==='peça'?`<output>${cr.qtd}</output>`:`<input data-ch="qtd" data-id="${it.id}" inputmode="decimal" value="${cr.qtd.toLocaleString('pt-BR')}" aria-label="Quantidade em ${it.un}">`}
+        <button data-a="add" data-id="${it.id}" aria-label="Mais ${esc(it.nome)}">${ic('mais',16)}</button></span></div>`}).join('')}
+      </div>
+      <button class="btn btn-ghost btn-sm" data-a="passo" data-p="2" style="justify-self:start">${ic('mais',16)} Adicionar peças</button>
+    </section>
+    <section class="card"><h2>Serviço e prazo</h2>
+      <div class="chips quebra" role="group" aria-label="Fluxo">${S.fluxos.map(f=>`<button class="chip" data-a="fluxo" data-id="${f.id}" aria-pressed="${n.fluxoId===f.id}">${esc(f.nome)}</button>`).join('')}</div>
+      <p class="rot">Entrega</p>
+      <div class="chips quebra" role="group" aria-label="Prazo">${prazos.map(d=>`<button class="chip" data-a="prazo" data-d="${d}" aria-pressed="${n.prazoDias===d}">${d===1?'Amanhã':d+' dias'} <small>${dsem(Date.now()+d*DIA)}</small></button>`).join('')}</div>
+      <label class="sw"><span>Urgente (+${S.empresa.urgencia}%)</span><input type="checkbox" data-ch="urgente" ${n.urgente?'checked':''}></label>
+    </section>
+    <section class="card"><h2>Como as peças chegaram</h2>
+      <div class="chips quebra" role="group" aria-label="Avarias">${AVARIAS.map(a=>`<button class="chip" data-a="avaria" data-v="${esc(a)}" aria-pressed="${n.avarias.includes(a)}">${esc(a)}</button>`).join('')}</div>
+      <textarea data-in="obs" rows="2" placeholder="Observação (cor, marca, cuidado especial)" aria-label="Observação">${esc(n.obs)}</textarea>
+    </section>
+    <section class="card"><h2>Pagamento agora</h2>
+      <div class="chips quebra" role="group" aria-label="Sinal">${[['nada','Tudo na retirada'],['metade','Metade'],['tudo','Tudo agora'],['outro','Outro valor']].map(([k,t])=>`<button class="chip" data-a="sinal" data-v="${k}" aria-pressed="${n.sinal===k}">${t}</button>`).join('')}</div>
+      ${n.sinal==='outro'?`<div class="money"><span>R$</span><input data-in="sinalOutro" inputmode="decimal" value="${esc(n.sinalOutro)}" placeholder="0,00" aria-label="Valor do sinal"></div>`:''}
+      ${n.sinal!=='nada'?`<div class="chips quebra" role="group" aria-label="Forma de pagamento">${FORMAS.map(f=>`<button class="chip" data-a="forma" data-v="${f}" aria-pressed="${n.forma===f}">${f}</button>`).join('')}</div>`:''}
+      <p class="meta">Total ${brl(tot)}.</p>
+    </section>`;
+  }
+  const o=osPor(n.osId);
+  return `<div class="page-h"><h1>OS ${o.num} criada</h1><span class="badge b-pronta">${ic('check',12)} salva</span></div>
+  <p class="meta">Envie o comprovante para ${esc(primeiroNome(cli(o.clienteId).nome))}. O número da OS fica no WhatsApp dela e não se perde.</p>
+  ${waBtn(o,'comprovante','lg')}
+  ${reciboHTML(o)}
+  <div class="sheet-acoes"><button class="btn" data-a="abrir" data-id="${o.id}">Ver OS</button><button class="btn btn-p" data-a="nova">${ic('mais')} Nova OS</button></div>`;
+}
+
+/* ---------- Ajustes ---------- */
+function vAjustes(){
+  const abas=[['precos','Tabela de preços'],['fluxos','Fluxos'],['empresa','Empresa']];
+  let corpo='';
+  if(ui.aba==='precos'){
+    const cats=[...new Set(S.itens.map(i=>i.cat))];
+    corpo=`<section class="card"><div><h2>Tabela de preços</h2><p class="meta">As peças aparecem como botões na OS nova, das mais usadas para as menos usadas.</p></div>
+      <datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+      <div>${S.itens.map(i=>`<div class="item-ed">
+        <input data-ch="it-nome" data-id="${i.id}" value="${esc(i.nome)}" aria-label="Nome da peça">
+        <div class="l2">
+          <input data-ch="it-cat" data-id="${i.id}" list="cats" value="${esc(i.cat)}" aria-label="Categoria">
+          <div class="money"><span>R$</span><input data-ch="it-preco" data-id="${i.id}" inputmode="decimal" value="${num(i.preco)}" aria-label="Preço"></div>
+          <select data-ch="it-un" data-id="${i.id}" aria-label="Unidade">${['peça','kg','m','m²','par'].map(u=>`<option ${i.un===u?'selected':''}>${u}</option>`).join('')}</select>
+          <button class="btn btn-ghost btn-icon btn-danger" data-a="it-del" data-id="${i.id}" aria-label="Remover ${esc(i.nome)}">${ic('lixo')}</button>
+        </div></div>`).join('')}</div>
+      <button class="btn" data-a="it-add" style="justify-self:start">${ic('mais')} Adicionar peça</button></section>`;
+  }else if(ui.aba==='fluxos'){
+    corpo=ui.fluxoEdit?editorFluxo():`<p class="meta">Cada empresa monta os seus fluxos. A OS segue as etapas do fluxo escolhido, e cada etapa pode avisar o cliente, cobrar o saldo ou marcar a peça como parada.</p>
+      <div class="list">${S.fluxos.map(f=>{const emUso=S.os.filter(o=>o.fluxoId===f.id&&!ehFinal(o)).length;return `<section class="card">
+        <div class="os-l1"><h2>${esc(f.nome)}</h2>${S.empresa.fluxoPadrao===f.id?'<span class="badge b-info">Padrão</span>':''}</div>
+        <div class="fluxo-seq">${f.etapas.map(e=>`<span>${esc(e.nome)}</span>`).join(ic('seta',12))}</div>
+        <p class="meta">${emUso} ${emUso===1?'OS em andamento':'OS em andamento'}</p>
+        <div class="os-acoes"><button class="btn btn-sm" data-a="fl-editar" data-id="${f.id}">Editar etapas</button>${S.empresa.fluxoPadrao!==f.id?`<button class="btn btn-ghost btn-sm" data-a="fl-padrao" data-id="${f.id}">Tornar padrão</button>`:''}</div>
+      </section>`}).join('')}</div>
+      <button class="btn" data-a="fl-novo" style="justify-self:start">${ic('mais')} Criar fluxo</button>`;
+  }else{
+    const E=S.empresa;
+    corpo=`<section class="card"><h2>Empresa</h2>
+      <div class="campo"><label for="e-nome">Nome no comprovante</label><input id="e-nome" data-ch="emp-nome" value="${esc(E.nome)}"></div>
+      <div class="campo"><label for="e-prazo">Prazo padrão de entrega (dias)</label><input id="e-prazo" type="number" min="1" data-ch="emp-prazo" value="${E.prazoDias}"></div>
+      <div class="campo"><label for="e-urg">Acréscimo de urgência (%)</label><input id="e-urg" type="number" min="0" data-ch="emp-urg" value="${E.urgencia}"></div>
+      <div class="campo"><label for="e-lemb">Mensagem de lembrete de peça parada</label><textarea id="e-lemb" rows="3" data-ch="emp-lemb">${esc(E.msgLembrete)}</textarea></div>
+      <div class="campo"><label for="e-whats">WhatsApp da lavanderia</label><input id="e-whats" type="tel" inputmode="tel" data-ch="emp-whats" value="${esc(foneFmt(E.whats||''))}" placeholder="(11) 91234-5678"><p class="meta">Recebe os pedidos feitos pela página de coleta.</p></div>
+      <div class="campo"><label for="e-termo">Termo de guarda no comprovante</label><textarea id="e-termo" rows="3" data-ch="emp-termo">${esc(E.termo)}</textarea></div>
+      <p class="meta">Nas mensagens, use {cliente}, {os}, {pecas}, {total}, {saldo}, {prazo}, {pronta_em} e {empresa}.</p>
+    </section>
+    <section class="card"><h2>Dados da demonstração</h2><p class="meta">Volta às OS, aos clientes e aos ajustes de exemplo. O que foi feito neste aparelho se perde.</p>
+      <button class="btn btn-danger" data-a="restaurar-pede" style="justify-self:start">Restaurar exemplo</button></section>`;
+  }
+  return `<div class="page-h"><h1>Ajustes</h1></div>
+  <div class="chips" role="tablist">${abas.map(([k,t])=>`<button class="chip" role="tab" data-a="aba" data-t="${k}" aria-pressed="${ui.aba===k}" aria-selected="${ui.aba===k}">${t}</button>`).join('')}</div>${corpo}`;
+}
+function editorFluxo(){
+  const f=S.fluxos.find(f=>f.id===ui.fluxoEdit);if(!f){ui.fluxoEdit=null;return ''}
+  const emUso=S.os.some(o=>o.fluxoId===f.id);
+  return `<div class="page-h"><button class="btn btn-ghost btn-icon" data-a="fl-fechar" aria-label="Voltar aos fluxos">${ic('voltar')}</button><h2 style="flex:1">Editar fluxo</h2></div>
+  <div class="campo"><label for="fl-nome">Nome do fluxo</label><input id="fl-nome" data-ch="fl-nome" value="${esc(f.nome)}"></div>
+  ${f.etapas.map((e,k)=>`<section class="card etapa-ed">
+    <div class="et-h"><span class="et-n">${k+1}</span><input data-ch="et-nome" data-k="${k}" value="${esc(e.nome)}" aria-label="Nome da etapa ${k+1}">
+      <button class="btn btn-ghost btn-icon" data-a="et-sobe" data-k="${k}" ${k===0?'disabled':''} aria-label="Subir etapa">${ic('cima')}</button>
+      <button class="btn btn-ghost btn-icon" data-a="et-desce" data-k="${k}" ${k===f.etapas.length-1?'disabled':''} aria-label="Descer etapa">${ic('baixo')}</button>
+      <button class="btn btn-ghost btn-icon btn-danger" data-a="et-del" data-k="${k}" aria-label="Remover etapa">${ic('lixo')}</button></div>
+    <label class="sw"><span>Avisar o cliente no WhatsApp ao entrar</span><input type="checkbox" data-ch="et-avisar" data-k="${k}" ${e.avisar?'checked':''}></label>
+    ${e.avisar?`<textarea data-ch="et-msg" data-k="${k}" rows="3" aria-label="Mensagem do aviso">${esc(e.msg)}</textarea>`:''}
+    <label class="sw"><span>Cobrar o saldo antes de entrar</span><input type="checkbox" data-ch="et-cobrar" data-k="${k}" ${e.cobrar?'checked':''}></label>
+    <div class="sw"><span>Marcar como parada depois de</span><span class="dias"><input type="number" min="0" data-ch="et-parada" data-k="${k}" value="${e.parada||0}" aria-label="Dias até marcar como parada"> dias</span></div>
+  </section>`).join('')}
+  <button class="btn" data-a="et-add" style="justify-self:start">${ic('mais')} Adicionar etapa</button>
+  <p class="meta">A primeira etapa é onde a OS nasce; a última encerra a OS. Zero dias quer dizer que a etapa nunca conta como parada.</p>
+  ${!emUso&&S.empresa.fluxoPadrao!==f.id?`<button class="btn btn-danger" data-a="fl-del" style="justify-self:start">${ic('lixo')} Excluir fluxo</button>`:''}`;
+}
+
+/* ---------- Folhas ---------- */
+function sheetHTML(){
+  const s=ui.sheet;if(!s)return '';
+  let corpo='';
+  if(s.tipo==='pagamento'){
+    const o=osPor(s.osId),prox=fluxoDe(o).etapas[etapaIdx(o)+1];
+    corpo=`<h2 id="sh-t">${s.avancar?`Receber e marcar ${esc(prox.nome)}`:'Registrar pagamento'}</h2>
+      <p class="meta">OS ${o.num} · ${esc(cli(o.clienteId).nome)} · a pagar ${brl(saldo(o))}</p>
+      <div class="campo"><label for="sh-valor">Valor recebido</label><div class="money"><span>R$</span><input id="sh-valor" data-in="sh-valor" inputmode="decimal" value="${esc(s.valor)}"></div></div>
+      <div class="chips quebra" role="group" aria-label="Forma de pagamento">${FORMAS.map(f=>`<button class="chip" data-a="sh-forma" data-v="${f}" aria-pressed="${s.forma===f}">${f}</button>`).join('')}</div>
+      ${s.erro?`<p class="txt-danger">${esc(s.erro)}</p>`:''}
+      <div class="sheet-acoes"><button class="btn" data-a="sh-fechar">Cancelar</button><button class="btn btn-p" data-a="sh-pagar">${s.avancar?'Receber e avançar':'Registrar'}</button></div>`;
+  }else if(s.tipo==='aviso'){
+    const o=osPor(s.osId),e=etapa(o);
+    corpo=`<h2 id="sh-t">OS ${o.num}: ${esc(e.nome)}</h2>
+      <p>Avise ${esc(primeiroNome(cli(o.clienteId).nome))} agora. A mensagem já vai pronta, é só tocar em enviar no WhatsApp.</p>
+      <div class="msg-prev">${esc(preenche(e.msg||MSG_PRONTA,o))}</div>
+      ${waBtn(o,'pronta','lg')}
+      <button class="btn btn-ghost" data-a="sh-fechar">Agora não</button>`;
+  }else if(s.tipo==='coleta-ok'){
+    const c=coletaPor(s.coletaId);
+    corpo=`<h2 id="sh-t">Coleta agendada</h2>
+      <p>Confirme com ${esc(primeiroNome(c.nome))} pelo WhatsApp. A mensagem já vai pronta.</p>
+      <div class="msg-prev">${esc(textoConfirmacao(c))}</div>
+      ${waColeta(c,'confirmar','lg')}
+      <button class="btn btn-ghost" data-a="sh-fechar">Agora não</button>`;
+  }else if(s.tipo==='restaurar'){
+    corpo=`<h2 id="sh-t">Restaurar o exemplo?</h2><p>As OS, os clientes e os ajustes feitos neste aparelho serão apagados e os dados de exemplo voltam.</p>
+      <div class="sheet-acoes"><button class="btn" data-a="sh-fechar">Cancelar</button><button class="btn btn-p" data-a="restaurar">Restaurar</button></div>`;
+  }
+  return `<div class="scrim" data-a="sh-fechar"><div class="sheet" data-a="noop" role="dialog" aria-modal="true" aria-labelledby="sh-t">${corpo}</div></div>`;
+}
+
+/* ---------- Ações ---------- */
+let tt;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2800)}
+function avancar(id){
+  const o=osPor(id),f=fluxoDe(o),prox=f.etapas[etapaIdx(o)+1];if(!prox)return;
+  if(prox.cobrar&&saldo(o)>0){ui.sheet={tipo:'pagamento',osId:id,avancar:true,forma:'Pix',valor:num(saldo(o))};return}
+  entrar(o,prox);
+}
+function entrar(o,et){
+  o.hist.push({etapaId:et.id,em:Date.now()});save();
+  if(et.avisar)ui.sheet={tipo:'aviso',osId:o.id};
+  else toast(`OS ${o.num}: ${et.nome}`);
+}
+function confirmarPagamento(){
+  const s=ui.sheet,o=osPor(s.osId),v=parseValor(s.valor);
+  if(v<=0){s.erro='Informe o valor recebido.';return}
+  if(v>saldo(o)+0.005){s.erro=`O valor passa do saldo de ${brl(saldo(o))}.`;return}
+  o.pagamentos.push({valor:Math.round(v*100)/100,forma:s.forma,em:Date.now()});save();
+  ui.sheet=null;
+  if(s.avancar){
+    const prox=fluxoDe(o).etapas[etapaIdx(o)+1];
+    if(saldo(o)>0){toast(`Pagamento registrado. Ainda faltam ${brl(saldo(o))} para marcar ${prox.nome}.`);return}
+    entrar(o,prox);
+  }else toast('Pagamento registrado');
+}
+function gerarOS(){
+  const n=ui.nova,f=S.fluxos.find(f=>f.id===n.fluxoId)||S.fluxos[0],now=Date.now();
+  const its=n.carr.map(c=>{const it=itemPor(c.itemId);it.usos=(it.usos||0)+1;return{itemId:it.id,nome:it.nome,preco:it.preco,un:it.un,qtd:c.qtd}});
+  const o={id:uid('o'),num:S.empresa.proximo++,clienteId:n.clienteId,fluxoId:f.id,itens:its,hist:[{etapaId:f.etapas[0].id,em:now}],criada:now,
+    prazo:fimDoDia(now+n.prazoDias*DIA),urgente:n.urgente,pagamentos:[],avisos:[],avarias:n.avarias.slice(),obs:n.obs.trim()};
+  const s=valorSinal(n,total(o));if(s>0)o.pagamentos.push({valor:s,forma:n.forma,em:now});
+  if(n.coletaId){const k=coletaPor(n.coletaId);if(k){k.status='coletada';k.osId=o.id;k.coletadaEm=now;o.coletaId=k.id}}
+  S.os.push(o);save();n.passo=4;n.osId=o.id;ui.topo=true;
+}
+function salvarCliente(){
+  const n=ui.nova,nome=n.nNome.trim(),d=soDigitos(n.nFone);
+  if(nome.length<2){n.erro='Escreva o nome do cliente.';return}
+  if(d.length<10||d.length>11){n.erro='Escreva o WhatsApp com DDD, por exemplo (11) 91234-5678.';return}
+  const ex=S.clientes.find(c=>soDigitos(c.fone)===d);
+  if(ex){n.clienteId=ex.id}else{const c={id:uid('c'),nome,fone:d};S.clientes.push(c);n.clienteId=c.id;save()}
+  n.novoCli=false;n.erro='';n.passo=2;ui.topo=true;
+}
+
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-a]');if(!el||el.disabled)return;
+  const a=el.dataset.a,id=el.dataset.id,n=ui.nova;
+  switch(a){
+    case 'noop':return;
+    case 'ir':ui.view=el.dataset.v;ui.fluxoEdit=null;ui.topo=true;break;
+    case 'nova':ui.nova=novaInicial();ui.view='nova';ui.topo=true;break;
+    case 'dica-ok':S.dica=false;save();break;
+    case 'filtro':ui.filtro=el.dataset.f;ui.busca='';break;
+    case 'abrir':ui.osId=id;ui.view='os';ui.topo=true;break;
+    case 'recibo':ui.osId=id;ui.view='recibo';ui.topo=true;break;
+    case 'avancar':avancar(id);break;
+    case 'voltar':{const o=osPor(id);if(o.hist.length>1){o.hist.pop();save();toast(`OS ${o.num} voltou para ${etapa(o).nome}`)}break}
+    case 'wa':{
+      const tp=el.dataset.tipo,o=osPor(id);
+      if(tp==='pronta'||tp==='lembrete'){o.avisos.push({em:Date.now(),tipo:tp});save()}
+      if(ui.sheet&&ui.sheet.tipo==='aviso')ui.sheet=null;
+      setTimeout(render,400);return;
+    }
+    case 'pagar':{const o=osPor(id);ui.sheet={tipo:'pagamento',osId:id,avancar:false,forma:'Pix',valor:num(saldo(o))};break}
+    case 'sh-forma':ui.sheet.forma=el.dataset.v;break;
+    case 'sh-fechar':ui.sheet=null;break;
+    case 'sh-pagar':confirmarPagamento();break;
+    /* coletas */
+    case 'ir-col-novas':ui.view='coletas';ui.filtroColeta='nova';ui.topo=true;break;
+    case 'filtro-col':ui.filtroColeta=el.dataset.f;break;
+    case 'ir-empresa':ui.view='ajustes';ui.aba='empresa';ui.topo=true;break;
+    case 'p-dev':ui.pedido.devolucao=el.dataset.v;break;
+    case 'p-wa':ui.pedido.waAberto=true;setTimeout(render,400);return;
+    case 'pedir':ui.pedido=pedidoInicial(false);ui.view='pedir';ui.topo=true;break;
+    case 'pedir-interno':ui.pedido=pedidoInicial(true);ui.view='pedir';ui.topo=true;break;
+    case 'p-dia':ui.pedido.dia=+el.dataset.d;break;
+    case 'p-per':ui.pedido.periodo=el.dataset.v;break;
+    case 'p-item':{const p=ui.pedido,v=el.dataset.v;p.itens=p.itens.includes(v)?p.itens.filter(x=>x!==v):[...p.itens,v];break}
+    case 'p-qtd':ui.pedido.qtd=el.dataset.v;break;
+    case 'pedir-enviar':enviarPedido();break;
+    case 'col-confirmar':{const c=coletaPor(id);c.status='agendada';save();ui.sheet={tipo:'coleta-ok',coletaId:id};break}
+    case 'col-recusar':{const c=coletaPor(id);c.status='cancelada';save();toast('Pedido recusado. Ele fica em Feitas.');break}
+    case 'col-os':abrirOSDaColeta(id);break;
+    case 'wa-col':if(ui.sheet&&ui.sheet.tipo==='coleta-ok')ui.sheet=null;setTimeout(render,400);return;
+    case 'copiar-link':{const t=linkColeta();
+      try{navigator.clipboard.writeText(t).then(()=>toast('Link copiado'),()=>toast('Não deu para copiar. Toque no link e copie.'))}catch(e){toast('Não deu para copiar. Toque no link e copie.')}
+      return}
+    /* nova OS */
+    case 'cli-sel':n.clienteId=id;n.passo=2;ui.topo=true;break;
+    case 'cli-novo':{const q=n.qc.trim();if(soDigitos(q).length>=8&&soDigitos(q).length===q.replace(/[\s()\-+.]/g,'').length){n.nFone=q;n.nNome=''}else{n.nNome=q;n.nFone=''}n.novoCli=true;n.erro='';break}
+    case 'cli-cancela':n.novoCli=false;n.erro='';break;
+    case 'cli-salvar':salvarCliente();break;
+    case 'passo':n.passo=+el.dataset.p;ui.topo=true;break;
+    case 'cat':n.cat=el.dataset.c;n.qi='';break;
+    case 'add':{const c=n.carr.find(c=>c.itemId===id);if(c)c.qtd=Math.round((c.qtd+1)*100)/100;else n.carr.push({itemId:id,qtd:1});if(n.passo===2){parcialNova();return}break}
+    case 'sub':{const c=n.carr.find(c=>c.itemId===id);if(c){c.qtd=Math.round((c.qtd-1)*100)/100;if(c.qtd<=0)n.carr=n.carr.filter(x=>x!==c)}if(n.passo===2){parcialNova();return}break}
+    case 'fluxo':n.fluxoId=id;break;
+    case 'prazo':n.prazoDias=+el.dataset.d;break;
+    case 'avaria':{const v=el.dataset.v;n.avarias=n.avarias.includes(v)?n.avarias.filter(x=>x!==v):[...n.avarias,v];break}
+    case 'sinal':n.sinal=el.dataset.v;break;
+    case 'forma':n.forma=el.dataset.v;break;
+    case 'gerar':gerarOS();break;
+    /* ajustes */
+    case 'aba':ui.aba=el.dataset.t;ui.fluxoEdit=null;break;
+    case 'it-add':S.itens.push({id:uid('i'),nome:'Peça nova',cat:'Roupas',preco:0,un:'peça',usos:0});save();break;
+    case 'it-del':S.itens=S.itens.filter(i=>i.id!==id);save();break;
+    case 'fl-editar':ui.fluxoEdit=id;ui.topo=true;break;
+    case 'fl-fechar':ui.fluxoEdit=null;break;
+    case 'fl-padrao':S.empresa.fluxoPadrao=id;save();break;
+    case 'fl-novo':{const f={id:uid('f'),nome:'Fluxo novo',etapas:[
+      {id:uid('e'),nome:'Recebida',avisar:false,msg:'',cobrar:false,parada:0},
+      {id:uid('e'),nome:'Pronta',avisar:true,msg:MSG_PRONTA,cobrar:false,parada:7},
+      {id:uid('e'),nome:'Retirada',avisar:false,msg:'',cobrar:true,parada:0}]};S.fluxos.push(f);ui.fluxoEdit=f.id;save();ui.topo=true;break}
+    case 'fl-del':S.fluxos=S.fluxos.filter(f=>f.id!==ui.fluxoEdit);ui.fluxoEdit=null;save();break;
+    case 'et-add':{const f=fluxoEditado();f.etapas.splice(f.etapas.length-1,0,{id:uid('e'),nome:'Etapa nova',avisar:false,msg:'',cobrar:false,parada:0});save();break}
+    case 'et-sobe':case 'et-desce':{const f=fluxoEditado(),k=+el.dataset.k,j=a==='et-sobe'?k-1:k+1;[f.etapas[k],f.etapas[j]]=[f.etapas[j],f.etapas[k]];save();break}
+    case 'et-del':{const f=fluxoEditado(),k=+el.dataset.k,e=f.etapas[k];
+      if(f.etapas.length<=2){toast('O fluxo precisa de pelo menos duas etapas.');return}
+      const n2=S.os.filter(o=>o.fluxoId===f.id&&o.hist[o.hist.length-1].etapaId===e.id).length;
+      if(n2){toast(`${n2} ${n2===1?'OS está':'OS estão'} nessa etapa agora. Mova antes de remover.`);return}
+      f.etapas.splice(k,1);save();break}
+    case 'restaurar-pede':ui.sheet={tipo:'restaurar'};break;
+    case 'restaurar':S=seed();save();ui={view:'inicio',filtro:'producao',busca:'',osId:null,nova:null,aba:'precos',fluxoEdit:null,sheet:null,topo:true};toast('Dados de exemplo restaurados');break;
+  }
+  render();
+});
+const fluxoEditado=()=>S.fluxos.find(f=>f.id===ui.fluxoEdit);
+
+document.addEventListener('keydown',ev=>{
+  const el=ev.target;
+  if((ev.key==='Enter'||ev.key===' ')&&el.matches&&el.matches('article[data-a]')){ev.preventDefault();el.click()}
+  if(ev.key==='Escape'&&ui.sheet){ui.sheet=null;render()}
+});
+
+document.addEventListener('input',ev=>{
+  const el=ev.target,k=el.dataset.in;if(!k)return;const n=ui.nova;
+  if(k==='q'){ui.busca=el.value;document.getElementById('lista').innerHTML=listaHTML();
+    document.querySelectorAll('.stat,.chips [data-a="filtro"]').forEach(b=>b.setAttribute('aria-pressed',String(!ui.busca&&ui.filtro===b.dataset.f)));return}
+  if(k==='qc'){n.qc=el.value;document.getElementById('res-cli').innerHTML=clientesRes();return}
+  if(k==='qi'){n.qi=el.value;document.getElementById('tiles').innerHTML=tilesHTML();
+    document.querySelectorAll('[data-a="cat"]').forEach(b=>b.setAttribute('aria-pressed',String(!n.qi&&n.cat===b.dataset.c)));return}
+  if(k==='sh-valor'){ui.sheet.valor=el.value;return}
+  if(k==='p-cep'&&ui.pedido){const d=soDigitos(el.value).slice(0,8);el.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;ui.pedido.cep=el.value;
+    if(d.length===8&&d!==ui.pedido.cepBuscado)buscarCep(d);return}
+  if(k.startsWith('p-')&&ui.pedido){ui.pedido[k.slice(2)]=el.value;return}
+  if(n&&k in n){n[k]=el.value;if(k==='sinalOutro'){const f=document.getElementById('foot-in');if(f)f.innerHTML=footNova()}}
+});
+
+document.addEventListener('change',ev=>{
+  const el=ev.target,k=el.dataset.ch;if(!k)return;
+  const it=el.dataset.id?S.itens.find(i=>i.id===el.dataset.id):null;
+  const f=fluxoEditado(),e=f&&el.dataset.k!==undefined?f.etapas[+el.dataset.k]:null;
+  const E=S.empresa;let redesenha=false;
+  switch(k){
+    case 'it-nome':it.nome=el.value.trim()||it.nome;break;
+    case 'it-cat':it.cat=el.value.trim()||'Outros';break;
+    case 'it-preco':it.preco=Math.max(0,parseValor(el.value));el.value=num(it.preco);break;
+    case 'it-un':it.un=el.value;break;
+    case 'fl-nome':f.nome=el.value.trim()||f.nome;break;
+    case 'et-nome':e.nome=el.value.trim()||e.nome;break;
+    case 'et-msg':e.msg=el.value;break;
+    case 'et-avisar':e.avisar=el.checked;if(e.avisar&&!e.msg)e.msg=MSG_PRONTA;redesenha=true;break;
+    case 'et-cobrar':e.cobrar=el.checked;break;
+    case 'et-parada':e.parada=Math.max(0,parseInt(el.value)||0);break;
+    case 'emp-nome':E.nome=el.value.trim()||E.nome;redesenha=true;break;
+    case 'emp-prazo':E.prazoDias=Math.max(1,parseInt(el.value)||1);break;
+    case 'emp-urg':E.urgencia=Math.max(0,parseFloat(el.value)||0);break;
+    case 'emp-lemb':E.msgLembrete=el.value;break;
+    case 'emp-termo':E.termo=el.value;break;
+    case 'emp-whats':E.whats=soDigitos(el.value).slice(0,11);el.value=foneFmt(E.whats);break;
+    case 'qtd':{const n=ui.nova,c=n.carr.find(c=>c.itemId===el.dataset.id),v=Math.round(parseValor(el.value)*100)/100;
+      if(c){if(v<=0)n.carr=n.carr.filter(x=>x!==c);else c.qtd=v}render();return}
+    case 'urgente':ui.nova.urgente=el.checked;render();return;
+  }
+  save();if(redesenha)render();
+});
+
+function parcialNova(){
+  const t=document.getElementById('tiles'),f=document.getElementById('foot-in');
+  if(t)t.innerHTML=tilesHTML();if(f)f.innerHTML=footNova();
+}
+
+function render(){
+  const v=ui.view;
+  let corpo=v==='os'?vOS():v==='recibo'?vRecibo():v==='paradas'?vParadas():v==='ajustes'?vAjustes():v==='nova'?vNova():v==='coletas'?vColetas():v==='pedir'?vPedir():vInicio();
+  const comFoot=v==='nova'&&(ui.nova.passo===2||ui.nova.passo===3);
+  const nPa=S.os.filter(o=>diasParada(o)>0).length,nCol=S.coletas.filter(c=>c.status==='nova').length;
+  const atual=(v==='os'||v==='recibo')?'inicio':v;
+  const navB=(vv,icone,rot,extra='')=>`<button data-a="ir" data-v="${vv}" ${atual===vv?'aria-current="page"':''}>${ic(icone,20)}<span>${rot}</span>${extra}</button>`;
+  document.getElementById('app').innerHTML=`
+  <header class="top"><div class="wrap"><span class="logo">${LOGO}</span><div class="top-t"><b>${esc(v==='pedir'&&!ui.pedido.interno?empresaPublica().nome:S.empresa.nome)}</b><small>${v==='pedir'&&!ui.pedido.interno?'Pedido de coleta':'Diskall · protótipo com dados fictícios'}</small></div></div></header>
+  <main class="wrap ${comFoot?'com-foot':''} ${v==='pedir'?'sem-nav':''}">${corpo}</main>
+  ${comFoot?`<div class="foot"><div class="wrap" id="foot-in">${footNova()}</div></div>`:v==='nova'||v==='pedir'?'':`
+  <nav class="nav" aria-label="Navegação"><div class="wrap">
+    ${navB('inicio','balcao','Balcão')}
+    ${navB('coletas','caminhao','Coletas',nCol?`<span class="cont">${nCol}</span>`:'')}
+    <button class="nav-nova" data-a="nova">${ic('mais',22)}<span>Nova OS</span></button>
+    ${navB('paradas','relogio','Paradas',nPa?`<span class="cont">${nPa}</span>`:'')}
+    ${navB('ajustes','ajustes','Ajustes')}
+  </div></nav>`}
+  ${sheetHTML()}`;
+  if(ui.topo){window.scrollTo(0,0);ui.topo=false}
+  if(ui.sheet){document.getElementById('toast').hidden=true;const s=document.querySelector('.sheet');const f=s&&s.querySelector('input,a,button');if(f&&ui.sheet.tipo!=='aviso')f.focus({preventScroll:true})}
+}
+if(MODO_COLETA){ui.view='pedir';ui.pedido=pedidoInicial(false);try{document.title=`Pedir coleta · ${empresaPublica().nome}`}catch(e){}}
+else importarDoLink();
+render();
+if(ui.msgInicial)toast(ui.msgInicial);
+</script>
+
+</body>
+</html>
