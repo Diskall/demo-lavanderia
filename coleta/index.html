@@ -244,6 +244,29 @@ input[type="checkbox"]{width:22px;height:22px;min-height:0;padding:0;accent-colo
 .sheet-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-md);z-index:50;font-weight:600;font-size:14px;box-shadow:var(--sh-md);max-width:calc(100% - 32px);text-align:center}
 
+/* Login */
+body:has(.login)::before{background:var(--brand)}
+.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.login-marca{background:var(--brand);color:var(--on-brand);display:flex;flex-direction:column;justify-content:flex-end;gap:14px;
+  padding:calc(env(safe-area-inset-top,0px) + 40px) max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px))}
+.login-marca>svg{width:64px;height:auto}
+.login-marca b{font:800 34px/1.1 var(--f-display)}
+.login-marca p{font-size:16px;opacity:.88;margin-top:4px}
+.login-form{display:grid;gap:20px;align-content:start;width:100%;max-width:440px;margin:0 auto;
+  padding:32px max(24px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+.login-campos{display:grid;gap:14px}
+.senha{position:relative}
+.senha input{padding-right:52px}
+.senha .btn{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-height:40px;width:44px;color:var(--ink-muted)}
+.esqueci{justify-self:end;margin-top:-6px}
+.demo-nota{font-size:13px;color:var(--ink-muted);background:var(--muted);border-radius:var(--r-md);padding:10px 12px}
+@media (min-width:760px){
+  .login{grid-template-rows:none;grid-template-columns:1fr 1fr}
+  .login-marca{justify-content:center;padding-inline:56px}
+  .login-form{align-content:center}
+}
+.avatar{margin-left:auto;flex:none;width:38px;height:38px;border-radius:999px;border:0;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:13px;cursor:pointer}
+
 /* Coletas */
 main.sem-nav{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 .dica-col{width:100%;text-align:left;border:0;cursor:pointer;color:var(--ink);align-items:center;background:var(--success-soft)}
@@ -308,6 +331,8 @@ const ICONS={
   alerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   caminhao:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
   mapa:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  olho:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  olhoFechado:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
   link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
 };
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -919,6 +944,8 @@ function vAjustes(){
       <div class="campo"><label for="e-termo">Termo de guarda no comprovante</label><textarea id="e-termo" rows="3" data-ch="emp-termo">${esc(E.termo)}</textarea></div>
       <p class="meta">Nas mensagens, use {cliente}, {os}, {pecas}, {total}, {saldo}, {prazo}, {pronta_em} e {empresa}.</p>
     </section>
+    <section class="card"><h2>Sua conta</h2><p class="meta">Você entrou como ${esc(S.sessao?S.sessao.email:'')}.</p>
+      <button class="btn" data-a="sair" style="justify-self:start">Sair</button></section>
     <section class="card"><h2>Dados da demonstração</h2><p class="meta">Volta às OS, aos clientes e aos ajustes de exemplo. O que foi feito neste aparelho se perde.</p>
       <button class="btn btn-danger" data-a="restaurar-pede" style="justify-self:start">Restaurar exemplo</button></section>`;
   }
@@ -943,6 +970,38 @@ function editorFluxo(){
   <button class="btn" data-a="et-add" style="justify-self:start">${ic('mais')} Adicionar etapa</button>
   <p class="meta">A primeira etapa é onde a OS nasce; a última encerra a OS. Zero dias quer dizer que a etapa nunca conta como parada.</p>
   ${!emUso&&S.empresa.fluxoPadrao!==f.id?`<button class="btn btn-danger" data-a="fl-del" style="justify-self:start">${ic('lixo')} Excluir fluxo</button>`:''}`;
+}
+
+/* ---------- Login (de demonstração) ---------- */
+const iniciais=e=>{const n=String(e||'').split('@')[0].replace(/[^a-zA-ZÀ-ÿ]/g,' ').trim().split(/\s+/);return((n[0]||'?')[0]+((n[1]||n[0]||'')[n[1]?0:1]||'')).toUpperCase()};
+function vLogin(){
+  const L=ui.login||(ui.login={email:'',senha:'',ver:false,erro:'',entrando:false});
+  return `<div class="login">
+    <section class="login-marca">${LOGO}<div><b>Diskall</b><p>Você no controle sempre.</p></div></section>
+    <section class="login-form">
+      <div><h1>Entrar</h1><p class="meta">Acesse a ${esc(S.empresa.nome)} no Diskall.</p></div>
+      <form id="f-login" novalidate class="login-campos">
+        <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" inputmode="email" autocomplete="username" data-in="l-email" value="${esc(L.email)}" placeholder="voce@lavanderia.com.br" ${L.entrando?'disabled':''}></div>
+        <div class="campo"><label for="l-senha">Senha</label><div class="senha"><input id="l-senha" type="${L.ver?'text':'password'}" autocomplete="current-password" data-in="l-senha" value="${esc(L.senha)}" ${L.entrando?'disabled':''}>
+          <button type="button" class="btn btn-ghost btn-icon" data-a="l-ver" aria-label="${L.ver?'Esconder a senha':'Mostrar a senha'}">${ic(L.ver?'olhoFechado':'olho')}</button></div></div>
+        <button type="button" class="btn btn-ghost btn-sm esqueci" data-a="l-esqueci">Esqueci a senha</button>
+        ${L.erro?`<p class="txt-danger">${esc(L.erro)}</p>`:''}
+        <button type="submit" class="btn btn-p btn-lg" ${L.entrando?'disabled':''}>${L.entrando?'Entrando…':'Entrar'}</button>
+      </form>
+      <p class="demo-nota">Demonstração: qualquer e-mail e senha entram. Nada é enviado a servidor.</p>
+    </section>
+  </div>`;
+}
+function fazerLogin(){
+  const L=ui.login;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email.trim())){L.erro='Escreva um e-mail válido, por exemplo voce@lavanderia.com.br.';render();return}
+  if(!L.senha){L.erro='Escreva a senha.';render();return}
+  L.erro='';L.entrando=true;render();
+  setTimeout(()=>{
+    S.sessao={email:L.email.trim().toLowerCase(),em:Date.now()};save();
+    ui.login=null;ui.topo=true;render();
+    toast(ui.msgInicial||`Olá. Você entrou como ${S.sessao.email}.`);ui.msgInicial=null;
+  },700);
 }
 
 /* ---------- Folhas ---------- */
@@ -1044,6 +1103,10 @@ document.addEventListener('click',ev=>{
     case 'sh-forma':ui.sheet.forma=el.dataset.v;break;
     case 'sh-fechar':ui.sheet=null;break;
     case 'sh-pagar':confirmarPagamento();break;
+    /* login */
+    case 'l-ver':ui.login.ver=!ui.login.ver;break;
+    case 'l-esqueci':toast('Na demonstração, qualquer senha entra.');return;
+    case 'sair':S.sessao=null;save();ui.view='inicio';ui.sheet=null;ui.login=null;ui.topo=true;break;
     /* coletas */
     case 'ir-col-novas':ui.view='coletas';ui.filtroColeta='nova';ui.topo=true;break;
     case 'filtro-col':ui.filtroColeta=el.dataset.f;break;
@@ -1099,11 +1162,13 @@ document.addEventListener('click',ev=>{
       if(n2){toast(`${n2} ${n2===1?'OS está':'OS estão'} nessa etapa agora. Mova antes de remover.`);return}
       f.etapas.splice(k,1);save();break}
     case 'restaurar-pede':ui.sheet={tipo:'restaurar'};break;
-    case 'restaurar':S=seed();save();ui={view:'inicio',filtro:'producao',busca:'',osId:null,nova:null,aba:'precos',fluxoEdit:null,sheet:null,topo:true};toast('Dados de exemplo restaurados');break;
+    case 'restaurar':{const ss=S.sessao;S=seed();S.sessao=ss}save();ui={view:'inicio',filtro:'producao',busca:'',osId:null,nova:null,aba:'precos',fluxoEdit:null,sheet:null,topo:true};toast('Dados de exemplo restaurados');break;
   }
   render();
 });
 const fluxoEditado=()=>S.fluxos.find(f=>f.id===ui.fluxoEdit);
+
+document.addEventListener('submit',ev=>{if(ev.target.id==='f-login'){ev.preventDefault();if(ui.login&&!ui.login.entrando)fazerLogin()}});
 
 document.addEventListener('keydown',ev=>{
   const el=ev.target;
@@ -1119,6 +1184,7 @@ document.addEventListener('input',ev=>{
   if(k==='qi'){n.qi=el.value;document.getElementById('tiles').innerHTML=tilesHTML();
     document.querySelectorAll('[data-a="cat"]').forEach(b=>b.setAttribute('aria-pressed',String(!n.qi&&n.cat===b.dataset.c)));return}
   if(k==='sh-valor'){ui.sheet.valor=el.value;return}
+  if(k.startsWith('l-')&&ui.login){ui.login[k.slice(2)]=el.value;if(ui.login.erro){ui.login.erro='';const e=document.querySelector('.login .txt-danger');if(e)e.remove()}return}
   if(k==='p-cep'&&ui.pedido){const d=soDigitos(el.value).slice(0,8);el.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;ui.pedido.cep=el.value;
     if(d.length===8&&d!==ui.pedido.cepBuscado)buscarCep(d);return}
   if(k.startsWith('p-')&&ui.pedido){ui.pedido[k.slice(2)]=el.value;return}
@@ -1160,6 +1226,7 @@ function parcialNova(){
 }
 
 function render(){
+  if(!MODO_COLETA&&!S.sessao){document.getElementById('app').innerHTML=vLogin();return}
   const v=ui.view;
   let corpo=v==='os'?vOS():v==='recibo'?vRecibo():v==='paradas'?vParadas():v==='ajustes'?vAjustes():v==='nova'?vNova():v==='coletas'?vColetas():v==='pedir'?vPedir():vInicio();
   const comFoot=v==='nova'&&(ui.nova.passo===2||ui.nova.passo===3);
@@ -1167,7 +1234,7 @@ function render(){
   const atual=(v==='os'||v==='recibo')?'inicio':v;
   const navB=(vv,icone,rot,extra='')=>`<button data-a="ir" data-v="${vv}" ${atual===vv?'aria-current="page"':''}>${ic(icone,20)}<span>${rot}</span>${extra}</button>`;
   document.getElementById('app').innerHTML=`
-  <header class="top"><div class="wrap"><span class="logo">${LOGO}</span><div class="top-t"><b>${esc(v==='pedir'&&!ui.pedido.interno?empresaPublica().nome:S.empresa.nome)}</b><small>${v==='pedir'&&!ui.pedido.interno?'Pedido de coleta':'Diskall · protótipo com dados fictícios'}</small></div></div></header>
+  <header class="top"><div class="wrap"><span class="logo">${LOGO}</span><div class="top-t"><b>${esc(v==='pedir'&&!ui.pedido.interno?empresaPublica().nome:S.empresa.nome)}</b><small>${v==='pedir'&&!ui.pedido.interno?'Pedido de coleta':'Diskall · protótipo com dados fictícios'}</small></div>${MODO_COLETA?'':`<button class="avatar" data-a="ir-empresa" aria-label="Sua conta: ${esc(S.sessao.email)}" title="${esc(S.sessao.email)}">${esc(iniciais(S.sessao.email))}</button>`}</div></header>
   <main class="wrap ${comFoot?'com-foot':''} ${v==='pedir'?'sem-nav':''}">${corpo}</main>
   ${comFoot?`<div class="foot"><div class="wrap" id="foot-in">${footNova()}</div></div>`:v==='nova'||v==='pedir'?'':`
   <nav class="nav" aria-label="Navegação"><div class="wrap">
@@ -1184,7 +1251,7 @@ function render(){
 if(MODO_COLETA){ui.view='pedir';ui.pedido=pedidoInicial(false);try{document.title=`Pedir coleta · ${empresaPublica().nome}`}catch(e){}}
 else importarDoLink();
 render();
-if(ui.msgInicial)toast(ui.msgInicial);
+if(ui.msgInicial&&(MODO_COLETA||S.sessao)){toast(ui.msgInicial);ui.msgInicial=null}
 </script>
 
 </body>
